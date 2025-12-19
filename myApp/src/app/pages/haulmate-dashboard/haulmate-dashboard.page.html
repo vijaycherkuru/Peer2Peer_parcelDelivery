@@ -1,0 +1,280 @@
+<ion-header>
+  <ion-toolbar color="success">
+    <ion-title>HaulMate mode</ion-title>
+    <ion-buttons slot="end">
+      <app-theme-toggle></app-theme-toggle>
+      <ion-button (click)="switchRole()">
+        <ion-icon name="swap-horizontal-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="openProfileMenu($event)">
+        <ion-icon name="person-circle-outline" class="profile-icon"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      pullingText="Pull to refresh"
+      refreshingSpinner="crescent"
+      refreshingText="Refreshing...">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <div class="dashboard-container">
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+      <h2>Welcome, {{ userName }}!</h2>
+      <p>Manage your rides and earn money</p>
+    </div>
+
+    <!-- Earnings Summary -->
+    <ion-card class="earnings-card">
+      <ion-card-content>
+        <h3>Earnings Summary</h3>
+        <div class="earnings-grid">
+          <div class="earning-item highlight">
+            <span class="label">Total Earnings</span>
+            <span class="amount">₹{{ earnings.total }}</span>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Tab Navigation -->
+    <div class="tab-navigation">
+      <ion-segment [(ngModel)]="activeTab" (ionChange)="changeTab($event.detail.value!)">
+        <ion-segment-button value="rides">
+          <ion-icon name="car-outline"></ion-icon>
+          <ion-label>My Rides</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="requests">
+          <ion-icon name="notifications-outline"></ion-icon>
+          <ion-label>Requests</ion-label>
+          <ion-badge *ngIf="transportRequests.length > 0" color="danger">
+            {{ transportRequests.length }}
+          </ion-badge>
+        </ion-segment-button>
+        <ion-segment-button value="deliveries">
+          <ion-icon name="cube-outline"></ion-icon>
+          <ion-label>Deliveries</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </div>
+
+    <!-- My Rides Tab -->
+    <div *ngIf="activeTab === 'rides'" class="tab-content">
+      <div class="section-header">
+        <h3>My Published Rides</h3>
+        <ion-button size="small" (click)="addNewRide()">
+          <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+          Add Ride
+        </ion-button>
+      </div>
+
+      <ion-card *ngFor="let ride of myRides" class="ride-card">
+        <ion-card-content>
+          <div class="ride-header">
+            <ion-badge [color]="getStatusColor(ride.status)">
+              {{ ride.status }}
+            </ion-badge>
+            <div class="ride-actions-menu">
+              <ion-button fill="clear" size="small" (click)="editRide(ride)">
+                <ion-icon name="create-outline"></ion-icon>
+              </ion-button>
+              <ion-button fill="clear" size="small" color="danger" (click)="deleteRide(ride)">
+                <ion-icon name="trash-outline"></ion-icon>
+              </ion-button>
+            </div>
+          </div>
+
+          <div class="route-info">
+            <div class="location">
+              <ion-icon name="radio-button-on" color="success"></ion-icon>
+              <div>
+                <strong>{{ ride.from }}</strong>
+                <p>{{ ride.date }} at {{ ride.time }}</p>
+              </div>
+            </div>
+            <div class="route-line"></div>
+            <div class="location">
+              <ion-icon name="location" color="danger"></ion-icon>
+              <div>
+                <strong>{{ ride.to }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="ride-details">
+            <div class="detail-item">
+              <ion-icon name="car-outline"></ion-icon>
+              <span>{{ ride.vehicleType }}</span>
+            </div>
+            <div class="detail-item">
+              <ion-icon name="cube-outline"></ion-icon>
+              <span>{{ ride.luggageSpace }}</span>
+            </div>
+            <div class="detail-item">
+              <ion-icon name="people-outline"></ion-icon>
+              <span>{{ ride.assignedRequests || 0 }} Requests</span>
+            </div>
+          </div>
+
+          <ion-button 
+            *ngIf="ride.assignedRequests && ride.assignedRequests > 0" 
+            expand="block" 
+            fill="outline" 
+            size="small"
+            (click)="viewRideRequests(ride)"
+          >
+            View Requests ({{ ride.assignedRequests }})
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+
+      <div *ngIf="myRides.length === 0" class="empty-state">
+        <ion-icon name="car-outline"></ion-icon>
+        <p>No rides published yet.</p>
+        <ion-button (click)="addNewRide()">
+          <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+          Add Your First Ride
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Transport Requests Tab -->
+    <div *ngIf="activeTab === 'requests'" class="tab-content">
+      <div class="section-title">
+        <h3>Transport Requests</h3>
+      </div>
+
+      <ion-card *ngFor="let request of transportRequests" class="request-card">
+        <ion-card-content>
+          <div class="request-header">
+            <div class="customer-info">
+              <ion-avatar>
+                <ion-icon name="person-circle-outline"></ion-icon>
+              </ion-avatar>
+              <div>
+                <h4>{{ request.customerName }}</h4>
+                <p>Requested on {{ request.requestDate }}</p>
+              </div>
+            </div>
+            <ion-badge [color]="getStatusColor(request.status)">
+              {{ request.status | uppercase }}
+            </ion-badge>
+          </div>
+
+          <div class="request-route">
+            <div class="route-point">
+              <ion-icon name="radio-button-on" color="success"></ion-icon>
+              <span>{{ request.from }}</span>
+            </div>
+            <ion-icon name="arrow-forward-outline" class="arrow"></ion-icon>
+            <div class="route-point">
+              <ion-icon name="location" color="danger"></ion-icon>
+              <span>{{ request.to }}</span>
+            </div>
+          </div>
+
+          <div class="request-details">
+            <div class="detail-item">
+              <ion-icon name="cube-outline"></ion-icon>
+              <span>{{ request.weight }}</span>
+            </div>
+            <div class="detail-item price">
+              <ion-icon name="cash-outline"></ion-icon>
+              <strong>{{ request.price }}</strong>
+            </div>
+          </div>
+
+          <div *ngIf="request.status === 'pending'" class="request-actions">
+            <ion-button 
+              expand="block" 
+              color="danger" 
+              fill="outline"
+              (click)="declineRequest(request)"
+            >
+              <ion-icon name="close-circle-outline" slot="start"></ion-icon>
+              Decline
+            </ion-button>
+            <ion-button 
+              expand="block" 
+              color="success"
+              (click)="acceptRequest(request)"
+            >
+              <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
+              Accept
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <div *ngIf="transportRequests.length === 0" class="empty-state">
+        <ion-icon name="notifications-outline"></ion-icon>
+        <p>No pending requests.</p>
+      </div>
+    </div>
+
+    <!-- Active Deliveries Tab -->
+    <div *ngIf="activeTab === 'deliveries'" class="tab-content">
+      <div class="section-title">
+        <h3>Active Deliveries</h3>
+      </div>
+
+      <ion-card *ngFor="let delivery of activeDeliveries" class="delivery-card">
+        <ion-card-content>
+          <div class="delivery-header">
+            <h4>{{ delivery.from }} → {{ delivery.to }}</h4>
+            <ion-badge color="primary">{{ delivery.status | uppercase }}</ion-badge>
+          </div>
+
+          <div class="customer-info-delivery">
+            <ion-icon name="person-circle-outline"></ion-icon>
+            <div>
+              <strong>{{ delivery.customerName }}</strong>
+              <p>Pickup: {{ delivery.pickupTime }}</p>
+            </div>
+          </div>
+
+          <div class="delivery-details">
+            <div class="detail-item">
+              <ion-icon name="cube-outline"></ion-icon>
+              <span>{{ delivery.weight }}</span>
+            </div>
+            <div class="detail-item">
+              <ion-icon name="cash-outline"></ion-icon>
+              <span>{{ delivery.price }}</span>
+            </div>
+          </div>
+
+          <div class="delivery-actions">
+            <ion-button 
+              expand="block" 
+              fill="outline"
+              (click)="startDelivery(delivery)"
+            >
+              <ion-icon name="navigate-outline" slot="start"></ion-icon>
+              Start Navigation
+            </ion-button>
+            <ion-button 
+              expand="block" 
+              color="success"
+              (click)="completeDelivery(delivery)"
+            >
+              <ion-icon name="checkmark-done-outline" slot="start"></ion-icon>
+              Mark Complete
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <div *ngIf="activeDeliveries.length === 0" class="empty-state">
+        <ion-icon name="cube-outline"></ion-icon>
+        <p>No active deliveries.</p>
+      </div>
+    </div>
+  </div>
+</ion-content>

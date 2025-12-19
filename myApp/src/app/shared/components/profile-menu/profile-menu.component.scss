@@ -1,0 +1,32 @@
+.profile-menu {
+  padding: 0;
+  min-width: 180px;
+
+  ion-item {
+    --background: transparent;
+    --padding-start: 16px;
+    --padding-end: 16px;
+    --inner-padding-end: 0;
+    cursor: pointer;
+    transition: background 0.2s ease;
+
+    &:hover {
+      --background: var(--ion-color-light);
+    }
+
+    ion-icon {
+      font-size: 20px;
+      margin-right: 12px;
+    }
+
+    ion-label {
+      font-size: 15px;
+      font-weight: 500;
+    }
+  }
+
+  .logout-item {
+    margin-top: 4px;
+    border-top: 1px solid var(--ion-color-light-shade);
+  }
+}

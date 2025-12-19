@@ -1,0 +1,63 @@
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="role-container">
+    <div class="header-section">
+      <ion-icon name="cube-outline" class="brand-icon"></ion-icon>
+      <h1>Choose Your Role</h1>
+      <p>Select how you want to use HaulMate</p>
+    </div>
+
+    <div class="roles-grid">
+      <!-- Customer Role -->
+      <div class="role-card" (click)="selectRole('customer')">
+        <div class="role-icon customer-icon">
+          <ion-icon name="search-outline"></ion-icon>
+        </div>
+        <h2>Customer</h2>
+        <div class="features">
+          <div class="feature">
+            <ion-icon name="checkmark-circle"></ion-icon>
+            <span>Search rides</span>
+          </div>
+          <div class="feature">
+            <ion-icon name="checkmark-circle"></ion-icon>
+            <span>Send parcels</span>
+          </div>
+          <div class="feature">
+            <ion-icon name="checkmark-circle"></ion-icon>
+            <span>Track delivery</span>
+          </div>
+        </div>
+        <ion-button expand="block" class="role-button">
+          Continue as Customer
+          <ion-icon name="arrow-forward" slot="end"></ion-icon>
+        </ion-button>
+      </div>
+
+      <!-- HaulMate Role -->
+      <div class="role-card" (click)="selectRole('haulmate')">
+        <div class="role-icon haulmate-icon">
+          <ion-icon name="car-outline"></ion-icon>
+        </div>
+        <h2>HaulMate</h2>
+        <div class="features">
+          <div class="feature">
+            <ion-icon name="checkmark-circle"></ion-icon>
+            <span>Publish rides and carry parcels</span>
+          </div>
+          <div class="feature">
+            <ion-icon name="checkmark-circle"></ion-icon>
+            <span>Earn money</span>
+          </div>
+          <div class="feature">
+            <ion-icon name="checkmark-circle"></ion-icon>
+            <span>Flexible schedule</span>
+          </div>
+        </div>
+        <ion-button expand="block" class="role-button">
+          Continue as HaulMate
+          <ion-icon name="arrow-forward" slot="end"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+  </div>
+</ion-content>

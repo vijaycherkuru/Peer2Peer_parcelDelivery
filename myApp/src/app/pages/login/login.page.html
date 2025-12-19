@@ -1,0 +1,95 @@
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="login-container">
+    <!-- Logo/Brand Section -->
+    <div class="brand-section">
+      <ion-icon name="cube-outline" class="brand-icon"></ion-icon>
+      <h1 class="brand-title">DispatchTrack</h1>
+      <p class="brand-subtitle">Connecting Rural to Metro</p>
+    </div>
+
+    <!-- Login Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <h2 class="form-title">Welcome Back</h2>
+      <p class="form-subtitle">Sign in to continue</p>
+
+      <!-- Error Message -->
+      <ion-text color="danger" *ngIf="errorMessage">
+        <p class="error-message">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          {{ errorMessage }}
+        </p>
+      </ion-text>
+
+      <!-- Email/Phone Input -->
+      <ion-item lines="none" class="input-item" [class.ion-invalid]="loginForm.get('emailOrPhone')?.invalid && loginForm.get('emailOrPhone')?.touched">
+        <ion-icon name="mail-outline" slot="start"></ion-icon>
+        <ion-input
+          formControlName="emailOrPhone"
+          type="text"
+          placeholder="Email or Phone Number"
+          aria-label="Email or Phone Number"
+          [clearInput]="true"
+        ></ion-input>
+      </ion-item>
+      <div class="error-text" *ngIf="loginForm.get('emailOrPhone')?.invalid && loginForm.get('emailOrPhone')?.touched">
+        {{ getErrorMessage('emailOrPhone') }}
+      </div>
+
+      <!-- Password Input -->
+      <ion-item lines="none" class="input-item" [class.ion-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+        <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
+        <ion-input
+          formControlName="password"
+          [type]="showPassword ? 'text' : 'password'"
+          placeholder="Password"
+          aria-label="Password"
+        ></ion-input>
+        <ion-icon 
+          [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" 
+          slot="end" 
+          (click)="togglePasswordVisibility()"
+          class="password-toggle"
+        ></ion-icon>
+      </ion-item>
+      <div class="error-text" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+        {{ getErrorMessage('password') }}
+      </div>
+
+      <!-- Forgot Password -->
+      <div class="forgot-password">
+        <a routerLink="/forgot-password">Forgot Password?</a>
+      </div>
+
+      <!-- Login Button -->
+      <ion-button 
+        expand="block" 
+        type="submit" 
+        [disabled]="isLoading"
+        class="login-button"
+      >
+        <ion-spinner name="crescent" *ngIf="isLoading"></ion-spinner>
+        <span *ngIf="!isLoading">Sign In</span>
+      </ion-button>
+
+      <!-- Divider -->
+      <div class="divider">
+        <span>or continue with</span>
+      </div>
+
+      <!-- Social Login -->
+      <div class="social-login">
+        <div class="social-icon-button" (click)="loginWithGoogle()">
+          <img src="assets/icons/social/icons8-google-logo-75.png" alt="Google" class="social-icon">
+        </div>
+        <div class="social-icon-button" (click)="loginWithFacebook()">
+          <img src="assets/icons/social/icons8-facebook-logo-75.png" alt="Facebook" class="social-icon">
+        </div>
+      </div>
+
+      <!-- Sign Up Link -->
+      <div class="signup-link">
+        <p>New here? <a routerLink="/signup">Create Account</a></p>
+      </div>
+    </form>
+  </div>
+</ion-content>

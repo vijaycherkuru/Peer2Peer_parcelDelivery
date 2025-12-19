@@ -1,0 +1,219 @@
+.login-container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.brand-section {
+  text-align: center;
+  margin-bottom: 40px;
+
+  .brand-icon {
+    font-size: 64px;
+    color: var(--ion-color-primary);
+    margin-bottom: 16px;
+  }
+
+  .brand-title {
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--ion-color-primary);
+  }
+
+  .brand-subtitle {
+    font-size: 14px;
+    color: var(--ion-color-medium);
+    margin: 8px 0 0;
+  }
+}
+
+.login-form {
+  .form-title {
+    font-size: 24px;
+    font-weight: 600;
+    margin: 0 0 8px;
+    text-align: center;
+  }
+
+  .form-subtitle {
+    font-size: 14px;
+    color: var(--ion-color-medium);
+    text-align: center;
+    margin: 0 0 24px;
+  }
+
+  .error-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: rgba(var(--ion-color-danger-rgb), 0.1);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+
+    ion-icon {
+      font-size: 20px;
+    }
+  }
+
+  .input-item {
+    --background: var(--ion-color-light);
+    --border-radius: 12px;
+    --padding-start: 16px;
+    --padding-end: 16px;
+    margin-bottom: 8px;
+    transition: all 0.3s ease;
+
+    &.ion-invalid {
+      border-color: var(--ion-color-danger);
+    }
+
+    ion-icon {
+      color: var(--ion-color-medium);
+      margin-right: 12px;
+    }
+
+    .password-toggle {
+      cursor: pointer;
+      margin-left: 8px;
+    }
+  }
+
+  .error-text {
+    color: var(--ion-color-danger);
+    font-size: 12px;
+    padding: 0 16px 12px;
+  }
+
+  .forgot-password {
+    text-align: right;
+    margin: 8px 0 24px;
+
+    a {
+      color: var(--ion-color-primary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .login-button {
+    --border-radius: 12px;
+    height: 50px;
+    width: 50%;
+    font-weight: 900;
+    margin: auto;
+  }
+
+  .divider {
+    text-align: center;
+    margin: 24px 0;
+    position: relative;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 40%;
+      height: 1px;
+      background: var(--ion-color-light-shade);
+    }
+
+    &::before {
+      left: 0;
+    }
+
+    &::after {
+      right: 0;
+    }
+
+    span {
+      background: var(--ion-background-color);
+      padding: 0 16px;
+      color: var(--ion-color-medium);
+      font-size: 14px;
+    }
+  }
+
+  .social-login {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 24px;
+
+    .social-icon-button {
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      &:hover {
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      &:active {
+        transform: scale(0.95);
+      }
+
+      .social-icon {
+        width: 60px;
+        height: 60px;
+        object-fit: contain;
+        border-radius: 50%;
+      }
+    }
+  }
+
+  .signup-link {
+    text-align: center;
+
+    p {
+      color: var(--ion-color-medium);
+      font-size: 14px;
+
+      a {
+        color: var(--ion-color-primary);
+        text-decoration: none;
+        font-weight: 600;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 576px) {
+  .login-container {
+    padding: 16px;
+  }
+
+  .brand-section {
+    margin-bottom: 32px;
+
+    .brand-icon {
+      font-size: 48px;
+    }
+
+    .brand-title {
+      font-size: 28px;
+    }
+  }
+}

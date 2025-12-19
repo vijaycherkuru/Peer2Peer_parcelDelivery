@@ -1,0 +1,363 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Sign Up</ion-title>
+    <ion-buttons slot="end" *ngIf="currentStep === 4">
+      <ion-button (click)="skipKYC()" color="medium">
+        Skip
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="signup-container">
+    <!-- Progress Indicator -->
+    <div class="progress-steps">
+      <div class="step" [class.active]="currentStep >= 1" [class.completed]="currentStep > 1">
+        <div class="step-number">1</div>
+        <div class="step-label">Phone</div>
+      </div>
+      <div class="step-line" [class.completed]="currentStep > 1"></div>
+      <div class="step" [class.active]="currentStep >= 2" [class.completed]="currentStep > 2">
+        <div class="step-number">2</div>
+        <div class="step-label">Verify</div>
+      </div>
+      <div class="step-line" [class.completed]="currentStep > 2"></div>
+      <div class="step" [class.active]="currentStep >= 3" [class.completed]="currentStep > 3">
+        <div class="step-number">3</div>
+        <div class="step-label">Details</div>
+      </div>
+      <div class="step-line" [class.completed]="currentStep > 3"></div>
+      <div class="step" [class.active]="currentStep >= 4">
+        <div class="step-number">4</div>
+        <div class="step-label">KYC</div>
+      </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <ion-text color="success" *ngIf="successMessage">
+      <p class="message success-message">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+        {{ successMessage }}
+      </p>
+    </ion-text>
+
+    <ion-text color="danger" *ngIf="errorMessage">
+      <p class="message error-message">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        {{ errorMessage }}
+      </p>
+    </ion-text>
+
+    <!-- Step 1: Phone Number -->
+    <form *ngIf="currentStep === 1" [formGroup]="phoneForm" (ngSubmit)="sendOtp()" class="step-form">
+      <h2>Enter Your Phone Number</h2>
+      <p class="step-description">We'll send you a verification code</p>
+
+      <ion-item lines="none" class="input-item phone-input">
+        <ion-label position="stacked">Phone Number</ion-label>
+        <div class="phone-wrapper">
+          <span class="country-code">+91</span>
+          <ion-input
+            formControlName="phoneNumber"
+            type="tel"
+            inputmode="numeric"
+            placeholder="enter valid mobile number"
+            maxlength="10"
+          ></ion-input>
+        </div>
+      </ion-item>
+      <div class="error-text" *ngIf="phoneForm.get('phoneNumber')?.touched">
+        {{ getErrorMessage(phoneForm, 'phoneNumber') }}
+      </div>
+
+      <ion-button expand="block" type="submit" [disabled]="isLoading" class="submit-button">
+        <ion-spinner name="crescent" *ngIf="isLoading"></ion-spinner>
+        <span *ngIf="!isLoading">Send OTP</span>
+      </ion-button>
+    </form>
+
+    <!-- Step 2: OTP Verification -->
+    <form *ngIf="currentStep === 2" [formGroup]="otpForm" (ngSubmit)="verifyOtp()" class="step-form">
+      <h2>Verify OTP</h2>
+      <p class="step-description">Enter the 6-digit code sent to +91 {{ verifiedPhone }}</p>
+
+      <ion-item lines="none" class="input-item otp-input">
+        <ion-label position="stacked">OTP</ion-label>
+        <ion-input
+          formControlName="otp"
+          type="tel"
+          placeholder="enter 6 digit otp"
+          maxlength="6"
+          class="otp-field"
+        ></ion-input>
+      </ion-item>
+      <div class="error-text" *ngIf="otpForm.get('otp')?.touched">
+        {{ getErrorMessage(otpForm, 'otp') }}
+      </div>
+
+      <div class="resend-section">
+        <ion-button fill="clear" size="small" (click)="resendOtp()" [disabled]="isLoading">
+          Resend OTP
+        </ion-button>
+      </div>
+
+      <ion-button expand="block" type="submit" [disabled]="isLoading" class="submit-button">
+        <ion-spinner name="crescent" *ngIf="isLoading"></ion-spinner>
+        <span *ngIf="!isLoading">Verify OTP</span>
+      </ion-button>
+    </form>
+
+    <!-- Step 3: User Details -->
+    <form *ngIf="currentStep === 3" [formGroup]="detailsForm" (ngSubmit)="completeRegistration()" class="step-form">
+      <h2>Complete Your Profile</h2>
+      <p class="step-description">Fill in your details to get started</p>
+
+      <!-- Phone (Read-only) -->
+      <ion-item lines="none" class="input-item verified-field">
+        <ion-label position="stacked">Phone Number (Verified)</ion-label>
+        <ion-input [value]="'+91 ' + verifiedPhone" readonly></ion-input>
+        <ion-icon name="checkmark-circle" slot="end" color="success"></ion-icon>
+      </ion-item>
+
+      <!-- Username -->
+      <ion-item lines="none" class="input-item">
+        <ion-label position="stacked">Username *</ion-label>
+        <ion-input formControlName="username" type="text" placeholder="e.g. john_doe123"></ion-input>
+      </ion-item>
+      <div class="error-text" *ngIf="detailsForm.get('username')?.touched">
+        {{ getErrorMessage(detailsForm, 'username') }}
+      </div>
+
+      <!-- Name -->
+      <ion-item lines="none" class="input-item">
+        <ion-label position="stacked">Full Name *</ion-label>
+        <ion-input formControlName="name" type="text" placeholder="e.g. John Doe"></ion-input>
+      </ion-item>
+      <div class="error-text" *ngIf="detailsForm.get('name')?.touched">
+        {{ getErrorMessage(detailsForm, 'name') }}
+      </div>
+
+      <!-- Email -->
+      <ion-item lines="none" class="input-item">
+        <ion-label position="stacked">Email *</ion-label>
+        <ion-input formControlName="email" type="email" ></ion-input>
+      </ion-item>
+      <div class="error-text" *ngIf="detailsForm.get('email')?.touched">
+        {{ getErrorMessage(detailsForm, 'email') }}
+      </div>
+
+      <!-- Password -->
+      <ion-item lines="none" class="input-item">
+        <ion-label position="stacked">Password *</ion-label>
+        <ion-input
+          formControlName="password"
+          [type]="showPassword ? 'text' : 'password'"
+          
+        ></ion-input>
+        <ion-icon 
+          [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" 
+          slot="end" 
+          (click)="togglePasswordVisibility('password')"
+          class="password-toggle"
+        ></ion-icon>
+      </ion-item>
+      <div class="error-text" *ngIf="detailsForm.get('password')?.touched">
+        {{ getErrorMessage(detailsForm, 'password') }}
+      </div>
+
+      <!-- Confirm Password -->
+      <ion-item lines="none" class="input-item">
+        <ion-label position="stacked">Confirm Password *</ion-label>
+        <ion-input
+          formControlName="confirmPassword"
+          [type]="showConfirmPassword ? 'text' : 'password'"
+          
+        ></ion-input>
+        <ion-icon 
+          [name]="showConfirmPassword ? 'eye-off-outline' : 'eye-outline'" 
+          slot="end" 
+          (click)="togglePasswordVisibility('confirmPassword')"
+          class="password-toggle"
+        ></ion-icon>
+      </ion-item>
+      <div class="error-text" *ngIf="detailsForm.get('confirmPassword')?.touched">
+        {{ getErrorMessage(detailsForm, 'confirmPassword') }}
+      </div>
+
+      <!-- Age & Gender Row -->
+      <div class="form-row">
+        <div class="form-col">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="stacked">Age *</ion-label>
+            <ion-input formControlName="age" type="number" ></ion-input>
+          </ion-item>
+          <div class="error-text" *ngIf="detailsForm.get('age')?.touched">
+            {{ getErrorMessage(detailsForm, 'age') }}
+          </div>
+        </div>
+        <div class="form-col">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="stacked">Gender *</ion-label>
+            <ion-select formControlName="gender" placeholder="Select">
+              <ion-select-option value="Male">Male</ion-select-option>
+              <ion-select-option value="Female">Female</ion-select-option>
+              <ion-select-option value="Other">Other</ion-select-option>
+            </ion-select>
+          </ion-item>
+          <div class="error-text" *ngIf="detailsForm.get('gender')?.touched">
+            {{ getErrorMessage(detailsForm, 'gender') }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Address Section -->
+      <div class="section-title">Address Details</div>
+
+      <ion-item lines="none" class="input-item">
+        <ion-label position="stacked">Street *</ion-label>
+        <ion-input formControlName="street" type="text" ></ion-input>
+      </ion-item>
+      <div class="error-text" *ngIf="detailsForm.get('street')?.touched">
+        {{ getErrorMessage(detailsForm, 'street') }}
+      </div>
+
+      <!-- City & State Row -->
+      <div class="form-row">
+        <div class="form-col">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="stacked">City *</ion-label>
+            <ion-input formControlName="city" type="text" ></ion-input>
+          </ion-item>
+          <div class="error-text" *ngIf="detailsForm.get('city')?.touched">
+            {{ getErrorMessage(detailsForm, 'city') }}
+          </div>
+        </div>
+        <div class="form-col">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="stacked">State *</ion-label>
+            <ion-input formControlName="state" type="text" ></ion-input>
+          </ion-item>
+          <div class="error-text" *ngIf="detailsForm.get('state')?.touched">
+            {{ getErrorMessage(detailsForm, 'state') }}
+          </div>
+        </div>
+      </div>
+
+      <!-- ZIP & Country Row -->
+      <div class="form-row">
+        <div class="form-col">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="stacked">PIN Code *</ion-label>
+            <ion-input formControlName="zipCode" type="tel"  maxlength="6"></ion-input>
+          </ion-item>
+          <div class="error-text" *ngIf="detailsForm.get('zipCode')?.touched">
+            {{ getErrorMessage(detailsForm, 'zipCode') }}
+          </div>
+        </div>
+        <div class="form-col">
+          <ion-item lines="none" class="input-item">
+            <ion-label position="stacked">Country *</ion-label>
+            <ion-input formControlName="country" type="text" readonly></ion-input>
+          </ion-item>
+        </div>
+      </div>
+
+      <ion-button expand="block" type="button" (click)="proceedToKYC()" [disabled]="isLoading" class="submit-button">
+        <span>Next: KYC Verification</span>
+        <ion-icon name="arrow-forward" slot="end"></ion-icon>
+      </ion-button>
+    </form>
+
+    <!-- Step 4: KYC Verification -->
+    <form *ngIf="currentStep === 4" class="step-form kyc-form">
+      <h2>KYC Verification</h2>
+      <p class="step-description">Upload your documents for verification (Optional)</p>
+      
+      <ion-chip color="warning" class="optional-badge">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        <ion-label>Optional - You can skip this step</ion-label>
+      </ion-chip>
+
+      <!-- Profile Picture -->
+      <div class="kyc-section">
+        <h3>Profile Picture</h3>
+        <p class="kyc-hint">Take a selfie or upload your photo</p>
+        
+        <app-camera-capture
+          buttonText="Add Profile Photo"
+          buttonIcon="person-circle-outline"
+          buttonFill="outline"
+          buttonExpand="block"
+          previewAlt="Profile Picture"
+          [quality]="90"
+          [maxWidth]="500"
+          [maxHeight]="500"
+          (photoCapture)="onProfilePhotoCapture($event)"
+          (photoRemove)="onPhotoRemove('profile')">
+        </app-camera-capture>
+      </div>
+
+      <!-- Aadhaar Card -->
+      <div class="kyc-section">
+        <h3>Aadhaar Card</h3>
+        <p class="kyc-hint">Upload front and back of your Aadhaar card</p>
+        
+        <!-- Aadhaar Front -->
+        <div class="document-upload">
+          <label>Front Side</label>
+          <app-camera-capture
+            buttonText="Upload Aadhaar Front"
+            buttonIcon="document-outline"
+            buttonFill="outline"
+            previewAlt="Aadhaar Front Side"
+            [quality]="95"
+            [maxWidth]="1200"
+            [maxHeight]="800"
+            (photoCapture)="onAadharFrontCapture($event)"
+            (photoRemove)="onPhotoRemove('aadhaar-front')">
+          </app-camera-capture>
+        </div>
+
+        <!-- Aadhaar Back -->
+        <div class="document-upload">
+          <label>Back Side</label>
+          <app-camera-capture
+            buttonText="Upload Aadhaar Back"
+            buttonIcon="document-outline"
+            buttonFill="outline"
+            previewAlt="Aadhaar Back Side"
+            [quality]="95"
+            [maxWidth]="1200"
+            [maxHeight]="800"
+            (photoCapture)="onAadharBackCapture($event)"
+            (photoRemove)="onPhotoRemove('aadhaar-back')">
+          </app-camera-capture>
+        </div>
+      </div>
+
+      <!-- Info Note -->
+      <ion-card class="info-card">
+        <ion-card-content>
+          <ion-icon name="information-circle-outline" color="primary"></ion-icon>
+          <p>Your documents are encrypted and stored securely. We use them only for verification purposes.</p>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-button expand="block" type="button" (click)="completeRegistration()" [disabled]="isLoading" class="submit-button">
+        <ion-spinner name="crescent" *ngIf="isLoading"></ion-spinner>
+        <span *ngIf="!isLoading">Complete Registration</span>
+      </ion-button>
+    </form>
+
+    <!-- Login Link -->
+    <div class="login-link" *ngIf="currentStep === 1">
+      <p>Already have an account? <a routerLink="/login">Sign In</a></p>
+    </div>
+  </div>
+</ion-content>

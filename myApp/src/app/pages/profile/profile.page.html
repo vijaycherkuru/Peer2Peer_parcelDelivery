@@ -1,0 +1,123 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Profile</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="profile-container" *ngIf="userProfile">
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <div class="avatar">
+        <ion-icon name="person"></ion-icon>
+      </div>
+      <h2>{{ userProfile.firstName }}</h2>
+      <p class="username" *ngIf="userProfile.username">{{ '@' + userProfile.username }}</p>
+    </div>
+
+    <!-- Profile Details -->
+    <ion-card class="profile-card">
+      <ion-card-header>
+        <ion-card-title>Personal Information</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="info-item">
+          <ion-icon name="mail-outline"></ion-icon>
+          <div class="info-content">
+            <span class="label">Email</span>
+            <span class="value">{{ userProfile.email }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <ion-icon name="call-outline"></ion-icon>
+          <div class="info-content">
+            <span class="label">Phone</span>
+            <span class="value">{{ userProfile.phone }}</span>
+          </div>
+        </div>
+
+        <div class="info-item" *ngIf="userProfile.gender">
+          <ion-icon name="person-outline"></ion-icon>
+          <div class="info-content">
+            <span class="label">Gender</span>
+            <span class="value">{{ userProfile.gender }}</span>
+          </div>
+        </div>
+
+        <div class="info-item" *ngIf="userProfile.age">
+          <ion-icon name="calendar-outline"></ion-icon>
+          <div class="info-content">
+            <span class="label">Age</span>
+            <span class="value">{{ userProfile.age }} years</span>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Address Details -->
+    <ion-card class="profile-card">
+      <ion-card-header>
+        <ion-card-title>Address</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="info-item">
+          <ion-icon name="home-outline"></ion-icon>
+          <div class="info-content">
+            <span class="label">Street</span>
+            <span class="value">{{ userProfile.street }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <ion-icon name="location-outline"></ion-icon>
+          <div class="info-content">
+            <span class="label">City</span>
+            <span class="value">{{ userProfile.city }}</span>
+          </div>
+        </div>
+
+        <div class="info-item" *ngIf="userProfile.state">
+          <ion-icon name="map-outline"></ion-icon>
+          <div class="info-content">
+            <span class="label">State</span>
+            <span class="value">{{ userProfile.state }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <ion-icon name="mail-outline"></ion-icon>
+          <div class="info-content">
+            <span class="label">Zip Code</span>
+            <span class="value">{{ userProfile.zipCode }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <ion-icon name="globe-outline"></ion-icon>
+          <div class="info-content">
+            <span class="label">Country</span>
+            <span class="value">{{ userProfile.country }}</span>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Edit Button -->
+    <ion-button expand="block" class="edit-button" disabled>
+      <ion-icon name="create-outline" slot="start"></ion-icon>
+      Edit Profile (Coming Soon)
+    </ion-button>
+  </div>
+
+  <!-- Loading State -->
+  <div class="empty-state" *ngIf="!userProfile">
+    <ion-icon name="person-outline"></ion-icon>
+    <p>No profile data available</p>
+  </div>
+</ion-content>

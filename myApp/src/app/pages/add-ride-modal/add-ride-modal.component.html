@@ -1,0 +1,126 @@
+<ion-header>
+  <ion-toolbar color="success">
+    <ion-title>{{ isEditMode ? 'Edit Ride' : 'Add New Ride' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cancel()">
+        <ion-icon name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="modal-content">
+    <form [formGroup]="rideForm" (ngSubmit)="onSubmit()">
+      
+      <!-- From Location -->
+      <div class="autocomplete-wrapper">
+        <ion-item>
+          <ion-label position="stacked">From Location *</ion-label>
+          <ion-input 
+            formControlName="from"
+            placeholder="Enter village/town"
+            (ionInput)="onFromCityInput($event)"
+          ></ion-input>
+        </ion-item>
+        <div class="suggestions-list" *ngIf="showFromSuggestions">
+          <div 
+            class="suggestion-item" 
+            *ngFor="let city of fromCitySuggestions"
+            (click)="selectFromCity(city)"
+          >
+            {{ city.name }}, {{ city.district }}
+          </div>
+        </div>
+        <ion-text color="danger" *ngIf="rideForm.get('from')?.touched && rideForm.get('from')?.invalid">
+          <small>From location is required</small>
+        </ion-text>
+      </div>
+
+      <!-- To Location -->
+      <div class="autocomplete-wrapper">
+        <ion-item>
+          <ion-label position="stacked">To Location *</ion-label>
+          <ion-input 
+            formControlName="to"
+            placeholder="Enter city"
+            (ionInput)="onToCityInput($event)"
+          ></ion-input>
+        </ion-item>
+        <div class="suggestions-list" *ngIf="showToSuggestions">
+          <div 
+            class="suggestion-item" 
+            *ngFor="let city of toCitySuggestions"
+            (click)="selectToCity(city)"
+          >
+            {{ city.name }}, {{ city.district }}
+          </div>
+        </div>
+        <ion-text color="danger" *ngIf="rideForm.get('to')?.touched && rideForm.get('to')?.invalid">
+          <small>To location is required</small>
+        </ion-text>
+      </div>
+
+      <!-- Date and Time -->
+      <ion-item>
+        <ion-label position="stacked">Date *</ion-label>
+        <ion-input type="date" formControlName="date"></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Time *</ion-label>
+        <ion-input type="time" formControlName="time"></ion-input>
+      </ion-item>
+
+      <!-- Vehicle Type -->
+      <ion-item>
+        <ion-label position="stacked">Vehicle Type *</ion-label>
+        <ion-select formControlName="vehicleType">
+          <ion-select-option value="CAR">Car</ion-select-option>
+          <ion-select-option value="VAN">Van</ion-select-option>
+          <ion-select-option value="TRUCK">Truck</ion-select-option>
+          <ion-select-option value="BIKE">Bike</ion-select-option>
+          <ion-select-option value="AUTO">Auto</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <!-- Luggage Space -->
+      <ion-item>
+        <ion-label position="stacked">Luggage Space *</ion-label>
+        <ion-select formControlName="luggageSpace">
+          <ion-select-option value="SMALL">Small</ion-select-option>
+          <ion-select-option value="MEDIUM">Medium</ion-select-option>
+          <ion-select-option value="LARGE">Large</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <!-- Driving License Number -->
+      <ion-item>
+        <ion-label position="stacked">Driving License Number *</ion-label>
+        <ion-input 
+          formControlName="drivingLicenseNumber"
+          placeholder="e.g., TS09-20250012345"
+        ></ion-input>
+      </ion-item>
+      <ion-text color="danger" *ngIf="rideForm.get('drivingLicenseNumber')?.touched && rideForm.get('drivingLicenseNumber')?.invalid">
+        <small>Driving license number is required</small>
+      </ion-text>
+
+      <!-- Error Message -->
+      <ion-text color="danger" *ngIf="errorMessage">
+        <p class="error-message">{{ errorMessage }}</p>
+      </ion-text>
+
+      <!-- Submit Button -->
+      <ion-button 
+        expand="block" 
+        type="submit" 
+        [disabled]="isLoading"
+        class="submit-btn"
+      >
+        <ion-spinner *ngIf="isLoading" name="crescent"></ion-spinner>
+        <span *ngIf="!isLoading">{{ isEditMode ? 'Update Ride' : 'Create Ride' }}</span>
+      </ion-button>
+    </form>
+  </div>
+</ion-content>

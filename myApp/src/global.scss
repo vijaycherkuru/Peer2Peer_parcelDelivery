@@ -1,0 +1,329 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Enhanced Theme System
+ * -----------------------------------------------------
+ * Custom theme implementation with smooth transitions
+ * and comprehensive dark/light mode support
+ */
+
+/* Import our enhanced theme variables */
+@import "./theme/variables.scss";
+
+/* Global theme transitions */
+html, body {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Ensure proper background for the entire app */
+html {
+  background-color: var(--ion-background-color);
+}
+
+body {
+  background-color: var(--ion-background-color);
+  color: var(--ion-text-color);
+}
+
+/* Enhanced scrollbar styling for both themes */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--app-surface);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ion-color-medium);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ion-color-medium-shade);
+}
+
+/* Selection colors for both themes */
+::selection {
+  background-color: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+}
+
+::-moz-selection {
+  background-color: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+}
+
+/* Focus outline improvements */
+*:focus {
+  outline: 2px solid var(--ion-color-primary);
+  outline-offset: 2px;
+}
+
+/* Remove focus outline for mouse users */
+.mouse-navigation *:focus {
+  outline: none;
+}
+
+/* Enhanced ripple effect */
+.ion-activatable {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Loading spinner theming */
+ion-loading {
+  --background: var(--app-surface);
+  --color: var(--app-text-primary);
+  --spinner-color: var(--ion-color-primary);
+}
+
+/* Toast theming */
+ion-toast {
+  --background: var(--app-surface);
+  --color: var(--app-text-primary);
+  --border: 1px solid var(--app-border);
+}
+
+/* Alert theming */
+ion-alert {
+  --background: var(--app-surface);
+  --color: var(--app-text-primary);
+}
+
+/* Modal theming */
+ion-modal {
+  --background: var(--app-background);
+  --color: var(--app-text-primary);
+}
+
+/* Popover theming */
+ion-popover {
+  --background: var(--app-surface);
+  --color: var(--app-text-primary);
+  --box-shadow: 0 4px 16px var(--app-shadow);
+}
+
+
+/* Themed Alert Styles */
+.themed-alert-content {
+  padding: 16px 0;
+  text-align: left;
+  color: var(--app-text-primary);
+
+  .message-text {
+    margin-top: 12px;
+    line-height: 1.6;
+  }
+
+  ion-icon {
+    font-size: 48px;
+    display: block;
+    margin: 0 auto 12px;
+  }
+
+  &.success-content {
+    .success-icon {
+      color: var(--ion-color-success);
+    }
+  }
+
+  &.error-content {
+    .error-icon {
+      color: var(--ion-color-danger);
+    }
+  }
+
+  &.confirm-content {
+    .confirm-icon {
+      color: var(--ion-color-warning);
+    }
+  }
+
+  &.role-switch-content {
+    .role-switch-icon {
+      color: var(--ion-color-primary);
+    }
+  }
+}
+
+/* Alert Theme Overrides */
+ion-alert {
+  --background: var(--app-surface);
+  --color: var(--app-text-primary);
+  --backdrop-opacity: 0.5;
+
+  &.dark-theme-alert {
+    --background: var(--app-surface);
+    --color: var(--app-text-primary);
+  }
+
+  &.light-theme-alert {
+    --background: var(--app-surface);
+    --color: var(--app-text-primary);
+  }
+
+  .alert-wrapper {
+    background: var(--app-surface);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px var(--app-shadow);
+  }
+
+  .alert-head {
+    padding: 20px 20px 12px;
+    
+    h2 {
+      color: var(--app-text-primary);
+      font-weight: 700;
+      font-size: 20px;
+    }
+  }
+
+  .alert-message {
+    color: var(--app-text-primary);
+    padding: 0 20px 20px;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  .alert-button-group {
+    padding: 8px;
+    border-top: 1px solid var(--app-border);
+
+    .alert-button {
+      background: transparent;
+      color: var(--ion-color-primary);
+      font-weight: 600;
+      border-radius: 8px;
+      margin: 4px;
+      transition: background 0.2s ease;
+
+      &:hover {
+        background: var(--ion-color-light);
+      }
+
+      &.alert-button-cancel {
+        color: var(--app-text-secondary);
+      }
+
+      &.alert-button-confirm {
+        color: var(--ion-color-primary);
+      }
+
+      &[aria-checked="true"] {
+        background: rgba(var(--ion-color-primary-rgb), 0.1);
+      }
+    }
+  }
+
+  &.success-alert {
+    .alert-head h2 {
+      color: var(--ion-color-success);
+    }
+  }
+
+  &.error-alert {
+    .alert-head h2 {
+      color: var(--ion-color-danger);
+    }
+  }
+
+  &.confirm-alert {
+    .alert-head h2 {
+      color: var(--ion-color-warning);
+    }
+  }
+
+  &.role-switch-alert {
+    .alert-head h2 {
+      color: var(--ion-color-primary);
+    }
+  }
+}
+
+/* Action Sheet Theme */
+ion-action-sheet {
+  --background: var(--app-surface);
+  --color: var(--app-text-primary);
+  --button-background: transparent;
+  --button-background-selected: rgba(var(--ion-color-primary-rgb), 0.1);
+  --button-color: var(--ion-color-primary);
+
+  .action-sheet-wrapper {
+    background: var(--app-surface);
+    border-radius: 16px 16px 0 0;
+  }
+
+  .action-sheet-title {
+    color: var(--app-text-primary);
+    font-weight: 600;
+  }
+
+  .action-sheet-button {
+    color: var(--app-text-primary);
+
+    &.action-sheet-cancel {
+      font-weight: 600;
+      color: var(--ion-color-danger);
+    }
+
+    &.action-sheet-destructive {
+      color: var(--ion-color-danger);
+    }
+  }
+}
+
+/* Picker Theme */
+ion-picker {
+  --background: var(--app-surface);
+  --border-color: var(--app-border);
+
+  .picker-wrapper {
+    background: var(--app-surface);
+    border-radius: 16px 16px 0 0;
+  }
+
+  .picker-toolbar {
+    background: var(--app-surface);
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  .picker-button {
+    color: var(--ion-color-primary);
+  }
+
+  .picker-opt {
+    color: var(--app-text-primary);
+
+    &.picker-opt-selected {
+      color: var(--ion-color-primary);
+      font-weight: 600;
+    }
+  }
+}

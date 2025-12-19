@@ -1,0 +1,162 @@
+.role-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.header-section {
+  text-align: center;
+  margin-bottom: 40px;
+
+  .brand-icon {
+    font-size: 64px;
+    color: var(--ion-color-primary);
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0 0 8px;
+  }
+
+  p {
+    font-size: 16px;
+    color: var(--ion-color-medium);
+    margin: 0;
+  }
+}
+
+.roles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.role-card {
+  background: var(--ion-color-light);
+  border-radius: 16px;
+  padding: 32px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 3px solid transparent;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    border-color: var(--ion-color-primary);
+  }
+
+  .role-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+
+    ion-icon {
+      font-size: 40px;
+      color: white;
+    }
+
+    &.customer-icon {
+      background: linear-gradient(135deg, var(--ion-color-primary), var(--ion-color-secondary));
+    }
+
+    &.haulmate-icon {
+      background: linear-gradient(135deg, var(--ion-color-success), var(--ion-color-tertiary));
+    }
+  }
+
+  h2 {
+    font-size: 24px;
+    font-weight: 600;
+    margin: 0 0 12px;
+  }
+
+  p {
+    font-size: 14px;
+    color: var(--ion-color-medium);
+    margin: 0 0 24px;
+    line-height: 1.5;
+  }
+
+  .features {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+    text-align: left;
+
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+
+      ion-icon {
+        color: var(--ion-color-success);
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+    }
+  }
+
+  .role-button {
+    --border-radius: 12px;
+    height: 48px;
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 768px) {
+  .role-container {
+    padding: 16px;
+  }
+
+  .header-section {
+    margin-bottom: 32px;
+
+    .brand-icon {
+      font-size: 48px;
+    }
+
+    h1 {
+      font-size: 24px;
+    }
+
+    p {
+      font-size: 14px;
+    }
+  }
+
+  .roles-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .role-card {
+    padding: 24px 20px;
+
+    .role-icon {
+      width: 64px;
+      height: 64px;
+
+      ion-icon {
+        font-size: 32px;
+      }
+    }
+
+    h2 {
+      font-size: 20px;
+    }
+  }
+}

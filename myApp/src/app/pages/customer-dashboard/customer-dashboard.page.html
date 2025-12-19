@@ -1,0 +1,346 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Sender Mode</ion-title>
+    <ion-buttons slot="end">
+      <app-theme-toggle></app-theme-toggle>
+      <ion-button (click)="switchRole()">
+        <ion-icon name="swap-horizontal-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="openProfileMenu($event)">
+        <ion-icon name="person-circle-outline" class="profile-icon"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      pullingText="Pull to refresh"
+      refreshingSpinner="crescent"
+      refreshingText="Refreshing...">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <div class="dashboard-container">
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+      <h2>Welcome, {{ userName }}!</h2>
+      <p>Find rides and transport your goods easily</p>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-navigation">
+      <ion-segment [(ngModel)]="activeTab" (ionChange)="changeTab($event.detail.value!)">
+        <ion-segment-button value="search">
+          <ion-icon name="search-outline"></ion-icon>
+          <ion-label>Search Rides</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="requests">
+          <ion-icon name="list-outline"></ion-icon>
+          <ion-label>My Requests</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="tracking">
+          <ion-icon name="navigate-outline"></ion-icon>
+          <ion-label>Track</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </div>
+
+    <!-- Search Rides Tab -->
+    <div *ngIf="activeTab === 'search'" class="tab-content">
+      <!-- Search Filters -->
+      <ion-card class="search-card">
+        <ion-card-content>
+          <!-- From Location -->
+          <div class="autocomplete-wrapper">
+            <ion-item lines="none">
+              <ion-icon name="location-outline" slot="start"></ion-icon>
+              <ion-input 
+                placeholder="From (Village/Town)" 
+                type="text"
+                [(ngModel)]="searchFrom"
+                (ionInput)="onFromCityInput($event)"
+                aria-label="From Location"
+              ></ion-input>
+            </ion-item>
+            <div class="suggestions-list" *ngIf="showFromSuggestions">
+              <div 
+                class="suggestion-item" 
+                *ngFor="let city of fromCitySuggestions"
+                (click)="selectFromCity(city)"
+              >
+                {{ city.name }}, {{ city.district }}
+              </div>
+            </div>
+          </div>
+
+          <!-- To Location -->
+          <div class="autocomplete-wrapper">
+            <ion-item lines="none">
+              <ion-icon name="location-outline" slot="start"></ion-icon>
+              <ion-input 
+                placeholder="To (City)" 
+                type="text"
+                [(ngModel)]="searchTo"
+                (ionInput)="onToCityInput($event)"
+                aria-label="To Location"
+              ></ion-input>
+            </ion-item>
+            <div class="suggestions-list" *ngIf="showToSuggestions">
+              <div 
+                class="suggestion-item" 
+                *ngFor="let city of toCitySuggestions"
+                (click)="selectToCity(city)"
+              >
+                {{ city.name }}, {{ city.district }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Date -->
+          <ion-item lines="none">
+            <ion-icon name="calendar-outline" slot="start"></ion-icon>
+            <ion-input 
+              placeholder="Date" 
+              type="date"
+              [(ngModel)]="searchDate"
+              aria-label="Travel Date"
+            ></ion-input>
+          </ion-item>
+
+          <!-- Advanced Search Toggle -->
+          <ion-button 
+            fill="clear" 
+            size="small" 
+            (click)="toggleAdvancedSearch()"
+            class="advanced-toggle"
+          >
+            <ion-icon [name]="showAdvancedSearch ? 'chevron-up-outline' : 'chevron-down-outline'" slot="start"></ion-icon>
+            {{ showAdvancedSearch ? 'Hide' : 'Show' }} Advanced Options
+          </ion-button>
+
+          <!-- Advanced Search Fields -->
+          <div *ngIf="showAdvancedSearch" class="advanced-search">
+            <!-- Luggage Space -->
+            <ion-item lines="none">
+              <ion-label position="stacked">Luggage Space</ion-label>
+              <ion-select [(ngModel)]="luggageSpace" placeholder="Select size">
+                <ion-select-option value="SMALL">Small</ion-select-option>
+                <ion-select-option value="MEDIUM">Medium</ion-select-option>
+                <ion-select-option value="LARGE">Large</ion-select-option>
+              </ion-select>
+            </ion-item>
+
+            <!-- Goods Weight -->
+            <ion-item lines="none">
+              <ion-label position="stacked">Goods Weight (kg)</ion-label>
+              <ion-input 
+                type="number" 
+                [(ngModel)]="goodsWeightInKg"
+                placeholder="Enter weight"
+              ></ion-input>
+            </ion-item>
+
+            <!-- Goods Quantity -->
+            <ion-item lines="none">
+              <ion-label position="stacked">Goods Quantity</ion-label>
+              <ion-input 
+                type="number" 
+                [(ngModel)]="goodsQuantity"
+                placeholder="Enter quantity"
+              ></ion-input>
+            </ion-item>
+          </div>
+
+          <ion-button 
+            expand="block" 
+            (click)="searchRides()"
+            [disabled]="isSearching"
+          >
+            <ion-spinner *ngIf="isSearching" name="crescent"></ion-spinner>
+            <ion-icon *ngIf="!isSearching" name="search-outline" slot="start"></ion-icon>
+            <span *ngIf="!isSearching">Search Rides</span>
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Available Rides -->
+      <div class="section-title">
+        <h3>Available Rides</h3>
+      </div>
+
+      <ion-card *ngFor="let ride of availableRides" class="ride-card">
+        <ion-card-content>
+          <div class="ride-header">
+            <div class="driver-info">
+              <ion-avatar>
+                <ion-icon name="person-circle-outline"></ion-icon>
+              </ion-avatar>
+              <div>
+                <h4>{{ ride.username || 'Driver' }}</h4>
+                <p *ngIf="ride.phone" class="phone">{{ ride.phone }}</p>
+              </div>
+            </div>
+            <ion-badge color="success">{{ ride.vehicleType }}</ion-badge>
+          </div>
+
+          <div class="route-info">
+            <div class="location">
+              <ion-icon name="radio-button-on" color="success"></ion-icon>
+              <div>
+                <strong>{{ ride.from }}</strong>
+                <p>{{ ride.date }} at {{ ride.time }}</p>
+              </div>
+            </div>
+            <div class="route-line"></div>
+            <div class="location">
+              <ion-icon name="location" color="danger"></ion-icon>
+              <div>
+                <strong>{{ ride.to }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="ride-details">
+            <div class="detail-item">
+              <ion-icon name="cube-outline"></ion-icon>
+              <span>{{ ride.luggageSpace }}</span>
+            </div>
+            <div class="detail-item">
+              <ion-icon name="barbell-outline"></ion-icon>
+              <span>{{ ride.availableSpaceInKg }} kg</span>
+            </div>
+            <div class="detail-item price">
+              <ion-icon name="cash-outline"></ion-icon>
+              <strong>₹{{ ride.estimatedFare.toFixed(2) }}</strong>
+            </div>
+          </div>
+
+          <div class="ride-actions">
+            <ion-button fill="outline" size="small" (click)="viewRideDetails(ride)">
+              View Details
+            </ion-button>
+            <ion-button size="small" (click)="requestTransport(ride)">
+              Request Transport
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <div *ngIf="availableRides.length === 0" class="empty-state">
+        <ion-icon name="car-outline"></ion-icon>
+        <p>No rides available. Try different search criteria.</p>
+      </div>
+    </div>
+
+    <!-- My Requests Tab -->
+    <div *ngIf="activeTab === 'requests'" class="tab-content">
+      <div class="section-title">
+        <h3>My Transport Requests</h3>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="isLoadingRequests" class="loading-state">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Loading requests...</p>
+      </div>
+
+      <ion-card *ngFor="let request of myRequests" class="request-card">
+        <ion-card-content>
+          <div class="request-header">
+            <ion-badge [color]="getStatusColor(request.status)">
+              {{ getStatusDisplayText(request.status) }}
+            </ion-badge>
+            <span class="request-date">{{ request.createdAt | date:'short' }}</span>
+          </div>
+
+          <div class="request-route">
+            <div class="route-point">
+              <ion-icon name="radio-button-on" color="success"></ion-icon>
+              <span>{{ request.from }}</span>
+            </div>
+            <ion-icon name="arrow-forward-outline" class="arrow"></ion-icon>
+            <div class="route-point">
+              <ion-icon name="location" color="danger"></ion-icon>
+              <span>{{ request.to }}</span>
+            </div>
+          </div>
+
+          <!-- Goods Photos -->
+          <div class="goods-photos">
+            <div class="photo-item">
+              <img [src]="getImageUrl(request.goodsPhoto1Url)" alt="Goods Photo 1" (error)="onImageError($event)">
+            </div>
+            <div class="photo-item">
+              <img [src]="getImageUrl(request.goodsPhoto2Url)" alt="Goods Photo 2" (error)="onImageError($event)">
+            </div>
+          </div>
+
+          <div class="request-info">
+            <div class="info-item">
+              <ion-icon name="cube-outline"></ion-icon>
+              <span>{{ request.goodsType }}</span>
+            </div>
+            <div class="info-item">
+              <ion-icon name="barbell-outline"></ion-icon>
+              <span>{{ request.weight }} kg</span>
+            </div>
+            <div class="info-item">
+              <ion-icon name="cash-outline"></ion-icon>
+              <span>₹{{ request.fare.toFixed(2) }}</span>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <div *ngIf="!isLoadingRequests && myRequests.length === 0" class="empty-state">
+        <ion-icon name="document-text-outline"></ion-icon>
+        <p>No transport requests yet.</p>
+      </div>
+    </div>
+
+    <!-- Tracking Tab -->
+    <div *ngIf="activeTab === 'tracking'" class="tab-content">
+      <div class="section-title">
+        <h3>Active Deliveries</h3>
+      </div>
+
+      <ion-card *ngFor="let delivery of activeDeliveries" class="tracking-card">
+        <ion-card-content>
+          <div class="tracking-header">
+            <h4>{{ delivery.from }} → {{ delivery.to }}</h4>
+            <ion-badge color="primary">{{ delivery.status | uppercase }}</ion-badge>
+          </div>
+
+          <div class="driver-info-tracking">
+            <ion-icon name="person-circle-outline"></ion-icon>
+            <span>Driver: {{ delivery.driverName }}</span>
+          </div>
+
+          <div class="tracking-info">
+            <div class="info-row">
+              <ion-icon name="location-outline" color="primary"></ion-icon>
+              <span>Current: {{ delivery.currentLocation }}</span>
+            </div>
+            <div class="info-row">
+              <ion-icon name="time-outline" color="warning"></ion-icon>
+              <span>ETA: {{ delivery.estimatedTime }}</span>
+            </div>
+          </div>
+
+          <ion-button expand="block" (click)="trackDelivery(delivery)">
+            <ion-icon name="navigate-outline" slot="start"></ion-icon>
+            Track on Map
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+
+      <div *ngIf="activeDeliveries.length === 0" class="empty-state">
+        <ion-icon name="navigate-outline"></ion-icon>
+        <p>No active deliveries to track.</p>
+      </div>
+    </div>
+  </div>
+</ion-content>

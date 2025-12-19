@@ -1,0 +1,175 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Request Transport</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cancel()">
+        <ion-icon name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="modal-content">
+    <!-- Ride Summary -->
+    <ion-card class="ride-summary">
+      <ion-card-content>
+        <h3>Ride Details</h3>
+        <div class="summary-row">
+          <ion-icon name="location-outline"></ion-icon>
+          <span>{{ rideData.from }} → {{ rideData.to }}</span>
+        </div>
+        <div class="summary-row">
+          <ion-icon name="calendar-outline"></ion-icon>
+          <span>{{ rideData.date }} at {{ rideData.time }}</span>
+        </div>
+        <div class="summary-row">
+          <ion-icon name="cash-outline"></ion-icon>
+          <span>Estimated Fare: ₹{{ rideData.estimatedFare.toFixed(2) }}</span>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <form [formGroup]="requestForm" (ngSubmit)="onSubmit()">
+      
+      <!-- Goods Description -->
+      <ion-item>
+        <ion-label position="stacked">Goods Description *</ion-label>
+        <ion-textarea 
+          formControlName="goodsDescription"
+          placeholder="Describe your goods (e.g., Electronic items - Laptop and accessories)"
+          rows="3"
+        ></ion-textarea>
+      </ion-item>
+      <ion-text color="danger" *ngIf="requestForm.get('goodsDescription')?.touched && requestForm.get('goodsDescription')?.invalid">
+        <small>Goods description is required</small>
+      </ion-text>
+
+      <!-- Goods Type -->
+      <ion-item>
+        <ion-label position="stacked">Goods Type *</ion-label>
+        <ion-select formControlName="goodsType" placeholder="Select type">
+          <ion-select-option *ngFor="let type of goodsTypes" [value]="type">
+            {{ type }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <!-- Weight -->
+      <ion-item>
+        <ion-label position="stacked">Weight (kg) *</ion-label>
+        <ion-input 
+          type="number" 
+          formControlName="weight"
+          placeholder="Enter weight in kg"
+          step="0.1"
+        ></ion-input>
+      </ion-item>
+      <ion-text color="danger" *ngIf="requestForm.get('weight')?.touched && requestForm.get('weight')?.invalid">
+        <small>Weight is required</small>
+      </ion-text>
+
+      <!-- Goods Quantity -->
+      <ion-item>
+        <ion-label position="stacked">Goods Quantity *</ion-label>
+        <ion-input 
+          type="number" 
+          formControlName="goodsQuantity"
+          placeholder="Number of items"
+        ></ion-input>
+      </ion-item>
+
+      <!-- Required Space -->
+      <ion-item>
+        <ion-label position="stacked">Required Space *</ion-label>
+        <ion-select formControlName="requiredSpace">
+          <ion-select-option value="SMALL">Small</ion-select-option>
+          <ion-select-option value="MEDIUM">Medium</ion-select-option>
+          <ion-select-option value="LARGE">Large</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <!-- Special Instructions -->
+      <ion-item>
+        <ion-label position="stacked">Special Instructions (Optional)</ion-label>
+        <ion-textarea 
+          formControlName="specialInstructions"
+          placeholder="Any special handling instructions"
+          rows="2"
+        ></ion-textarea>
+      </ion-item>
+
+      <!-- Photo Upload Section -->
+      <div class="photo-section">
+        <h3>Upload Goods Photos *</h3>
+        <p class="photo-hint">Please upload 2 clear photos of your goods</p>
+
+        <div class="photos-grid">
+          <!-- Photo 1 -->
+          <div class="photo-upload">
+            <div class="photo-preview" *ngIf="photo1Preview">
+              <img [src]="photo1Preview" alt="Photo 1">
+              <ion-button 
+                fill="clear" 
+                size="small" 
+                class="remove-btn"
+                (click)="removePhoto(1)"
+              >
+                <ion-icon name="close-circle"></ion-icon>
+              </ion-button>
+            </div>
+            <ion-button 
+              *ngIf="!photo1Preview"
+              expand="block" 
+              fill="outline"
+              (click)="showPhotoOptions(1)"
+            >
+              <ion-icon name="camera-outline" slot="start"></ion-icon>
+              Photo 1
+            </ion-button>
+          </div>
+
+          <!-- Photo 2 -->
+          <div class="photo-upload">
+            <div class="photo-preview" *ngIf="photo2Preview">
+              <img [src]="photo2Preview" alt="Photo 2">
+              <ion-button 
+                fill="clear" 
+                size="small" 
+                class="remove-btn"
+                (click)="removePhoto(2)"
+              >
+                <ion-icon name="close-circle"></ion-icon>
+              </ion-button>
+            </div>
+            <ion-button 
+              *ngIf="!photo2Preview"
+              expand="block" 
+              fill="outline"
+              (click)="showPhotoOptions(2)"
+            >
+              <ion-icon name="camera-outline" slot="start"></ion-icon>
+              Photo 2
+            </ion-button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <ion-text color="danger" *ngIf="errorMessage">
+        <p class="error-message">{{ errorMessage }}</p>
+      </ion-text>
+
+      <!-- Submit Button -->
+      <ion-button 
+        expand="block" 
+        type="submit" 
+        [disabled]="isLoading"
+        class="submit-btn"
+      >
+        <ion-spinner *ngIf="isLoading" name="crescent"></ion-spinner>
+        <span *ngIf="!isLoading">Submit Request</span>
+      </ion-button>
+    </form>
+  </div>
+</ion-content>
