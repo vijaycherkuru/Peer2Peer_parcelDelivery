@@ -1,125 +1,78 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
-export type ThemeMode = 'light' | 'dark' | 'auto';
-
 @Injectable({
   providedIn: 'root'
 })
 export class ThemeService {
   private readonly THEME_KEY = 'app-theme-preference';
-  private currentTheme = new BehaviorSubject<ThemeMode>('auto');
-  private isDarkMode = new BehaviorSubject<boolean>(false);
+  private isInitialized = new BehaviorSubject<boolean>(false);
 
-  public theme$ = this.currentTheme.asObservable();
-  public isDarkMode$ = this.isDarkMode.asObservable();
+  public isInitialized$ = this.isInitialized.asObservable();
 
   constructor() {
     this.initializeTheme();
-    this.setupSystemThemeListener();
   }
 
   private initializeTheme(): void {
-    const savedTheme = localStorage.getItem(this.THEME_KEY) as ThemeMode;
-    const theme = savedTheme || 'auto';
-    this.setTheme(theme);
+    // Apply consistent landing page inspired theme
+    this.applyConsistentTheme();
+    this.isInitialized.next(true);
   }
 
-  private setupSystemThemeListener(): void {
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    
-    // Initial check
-    this.updateDarkModeStatus();
-    
-    // Listen for changes
-    mediaQuery.addEventListener('change', () => {
-      this.updateDarkModeStatus();
-    });
-  }
-
-  private updateDarkModeStatus(): void {
-    const currentTheme = this.currentTheme.value;
-    let isDark = false;
-
-    if (currentTheme === 'dark') {
-      isDark = true;
-    } else if (currentTheme === 'light') {
-      isDark = false;
-    } else {
-      // Auto mode - follow system preference
-      isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-
-    this.isDarkMode.next(isDark);
-    this.applyTheme(isDark);
-  }
-
-  private applyTheme(isDark: boolean): void {
+  private applyConsistentTheme(): void {
     const body = document.body;
     
-    if (isDark) {
-      body.classList.add('dark-theme');
-      body.classList.remove('light-theme');
-    } else {
-      body.classList.add('light-theme');
-      body.classList.remove('dark-theme');
-    }
-
+    // Remove any existing theme classes
+    body.classList.remove('dark-theme', 'light-theme');
+    
+    // Apply consistent theme styling
+    body.style.fontFamily = 'var(--app-font-family)';
+    
     // Update status bar style for mobile
-    this.updateStatusBarStyle(isDark);
+    this.updateStatusBarStyle();
+    
+    // Update meta theme color for web
+    this.updateMetaThemeColor();
   }
 
-  private updateStatusBarStyle(isDark: boolean): void {
+  private updateStatusBarStyle(): void {
     // For Capacitor apps
     if ((window as any).StatusBar) {
-      if (isDark) {
-        (window as any).StatusBar.setStyle('DARK');
-        (window as any).StatusBar.setBackgroundColor('#000000');
-      } else {
-        (window as any).StatusBar.setStyle('LIGHT');
-        (window as any).StatusBar.setBackgroundColor('#ffffff');
-      }
-    }
-
-    // Update meta theme-color for web
-    const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-    if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', isDark ? '#000000' : '#ffffff');
+      (window as any).StatusBar.setStyle({
+        style: 'LIGHT'
+      });
+      (window as any).StatusBar.setBackgroundColor({
+        color: '#667eea'
+      });
     }
   }
 
-  public setTheme(theme: ThemeMode): void {
-    this.currentTheme.next(theme);
-    localStorage.setItem(this.THEME_KEY, theme);
-    this.updateDarkModeStatus();
-  }
-
-  public toggleTheme(): void {
-    const current = this.currentTheme.value;
-    let newTheme: ThemeMode;
-
-    switch (current) {
-      case 'light':
-        newTheme = 'dark';
-        break;
-      case 'dark':
-        newTheme = 'auto';
-        break;
-      case 'auto':
-        newTheme = 'light';
-        break;
-      default:
-        newTheme = 'auto';
+  private updateMetaThemeColor(): void {
+    // Update meta theme-color for web browsers
+    let metaThemeColor = document.querySelector('meta[name="theme-color"]');
+    if (!metaThemeColor) {
+      metaThemeColor = document.createElement('meta');
+      metaThemeColor.setAttribute('name', 'theme-color');
+      document.head.appendChild(metaThemeColor);
     }
-
-    this.setTheme(newTheme);
+    metaThemeColor.setAttribute('content', '#667eea');
   }
 
-  public getCurrentTheme(): ThemeMode {
-    return this.currentTheme.value;
+  // Legacy methods for compatibility - now do nothing
+  setTheme(theme: string): void {
+    // Theme is now consistent, no switching needed
   }
 
-  public getIsDarkMode(): boolean {
-    return this.isDarkMode.value;
+  toggleTheme(): void {
+    // Theme is now consistent, no toggling needed
+  }
+
+  getCurrentTheme(): string {
+    return 'consistent';
+  }
+
+  isDarkMode(): boolean {
+    return false; // Always light/consistent theme
   }
 }

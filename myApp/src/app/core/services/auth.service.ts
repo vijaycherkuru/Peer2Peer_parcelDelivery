@@ -21,18 +21,24 @@ export interface VerifyOtpResponse {
 }
 
 export interface RegisterRequest {
-  email: string;
-  password: string;
   name: string;
   age: number;
   gender: string;
   phone: string;
+  email: string;
+  password: string;
   street: string;
   city: string;
   state: string;
   zipCode: string;
   country: string;
   verificationToken: string;
+}
+
+export interface RegisterWithKycRequest extends RegisterRequest {
+  profilePhoto: File;
+  aadharFront: File;
+  aadharBack: File;
 }
 
 export interface LoginRequest {
@@ -43,13 +49,33 @@ export interface LoginRequest {
 export interface LoginResponse {
   success: boolean;
   message: string;
-  tokens: {
+  tokens?: {
     access_token: string;
     refresh_token: string;
     expires_in: number;
     refresh_expires_in: number;
     token_type: string;
   };
+  // For MPIN login response
+  userProfile?: {
+    userId: string;
+    email: string;
+    name: string;
+    phone: string;
+  };
+  accessToken?: string;
+}
+
+export interface SetMpinRequest {
+  userId: string;
+  mpin: string;
+  deviceId: string;
+  deviceName: string;
+}
+
+export interface LoginMpinRequest {
+  mpin: string;
+  deviceId: string;
 }
 
 @Injectable({
@@ -75,6 +101,30 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/auth/register`, request);
   }
 
+  registerWithKyc(userData: RegisterRequest, profilePhoto?: File, aadharFront?: File, aadharBack?: File): Observable<any> {
+    const formData = new FormData();
+    
+    // Add JSON user data as Blob with correct content type
+    const userDataBlob = new Blob([JSON.stringify(userData)], { 
+      type: 'application/json' 
+    });
+    formData.append('userData', userDataBlob);
+    
+    // Add files (optional)
+    if (profilePhoto) {
+      formData.append('profilePhoto', profilePhoto, profilePhoto.name);
+    }
+    if (aadharFront) {
+      formData.append('aadharFront', aadharFront, aadharFront.name);
+    }
+    if (aadharBack) {
+      formData.append('aadharBack', aadharBack, aadharBack.name);
+    }
+
+    // Don't set Content-Type header - let browser set it with boundary
+    return this.http.post(`${this.apiUrl}/auth/register`, formData);
+  }
+
   registerSimple(request: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/auth/register-simple`, request);
   }
@@ -84,6 +134,29 @@ export class AuthService {
       tap(response => {
         if (response.success && response.tokens) {
           this.setTokens(response.tokens);
+          this.isAuthenticatedSubject.next(true);
+        }
+      })
+    );
+  }
+
+  setMpin(request: SetMpinRequest): Observable<any> {
+    return this.http.post(`${this.apiUrl}/auth/set-mpin`, request);
+  }
+
+  loginWithMpin(request: LoginMpinRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login-mpin`, request).pipe(
+      tap(response => {
+        if (response.success && response.accessToken) {
+          // Convert MPIN login response to standard token format
+          const tokens = {
+            access_token: response.accessToken,
+            refresh_token: '', // MPIN login might not provide refresh token
+            expires_in: 3600, // Default 1 hour
+            refresh_expires_in: 0,
+            token_type: 'Bearer'
+          };
+          this.setTokens(tokens);
           this.isAuthenticatedSubject.next(true);
         }
       })
@@ -106,6 +179,9 @@ export class AuthService {
     
     // Clear cities data
     localStorage.removeItem('cities_telangana');
+    
+    // Clear MPIN settings (but keep device ID)
+    localStorage.removeItem('mpin_enabled');
     
     this.isAuthenticatedSubject.next(false);
     

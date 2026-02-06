@@ -9,7 +9,6 @@ import { RideService } from '../../core/services/ride.service';
 import { RoleService } from '../../core/services/role.service';
 import { ProfileMenuComponent } from '../../shared/components/profile-menu/profile-menu.component';
 import { UserService } from '../../core/services/user.service';
-import { ThemeToggleComponent } from '../../shared/components/theme-toggle/theme-toggle.component';
 import { ThemedAlertService } from '../../core/services/themed-alert.service';
 
 @Component({
@@ -17,11 +16,30 @@ import { ThemedAlertService } from '../../core/services/themed-alert.service';
   templateUrl: './haulmate-dashboard.page.html',
   styleUrls: ['./haulmate-dashboard.page.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, FormsModule, ThemeToggleComponent]
+  imports: [CommonModule, IonicModule, FormsModule]
 })
 export class HaulmateDashboardPage implements OnInit {
   userName = 'HaulMate';
   activeTab = 'rides';
+
+  // Trip form data
+  tripData: {
+    from: string;
+    to: string;
+    date: string;
+    time: string;
+    vehicleType: string;
+    luggageSpace: 'SMALL' | 'MEDIUM' | 'LARGE' | '';
+    drivingLicenseNumber: string;
+  } = {
+    from: '',
+    to: '',
+    date: '',
+    time: '',
+    vehicleType: '',
+    luggageSpace: '',
+    drivingLicenseNumber: ''
+  };
 
   // Data arrays - will be populated from API
   myRides: any[] = [];
@@ -63,6 +81,82 @@ export class HaulmateDashboardPage implements OnInit {
     this.userName = firstName;
   }
 
+  goBack() {
+    this.router.navigate(['/user-dashboard']);
+  }
+
+  async createTrip() {
+    // Validate form
+    if (!this.tripData.from || !this.tripData.to || !this.tripData.date || 
+        !this.tripData.time || !this.tripData.vehicleType || !this.tripData.luggageSpace ||
+        !this.tripData.drivingLicenseNumber) {
+      await this.themedAlert.showError('Validation Error', 'Please fill in all required fields');
+      return;
+    }
+
+    // Get user profile for rideUserId
+    const userProfile = this.userService.getStoredProfile();
+    if (!userProfile || !userProfile.id) {
+      await this.themedAlert.showError('Error', 'User profile not found. Please login again.');
+      return;
+    }
+
+    // Format time to HH:mm:ss format if needed
+    let formattedTime = this.tripData.time;
+    if (formattedTime && formattedTime.length === 5) {
+      // If time is in HH:mm format, add :00 for seconds
+      formattedTime = `${formattedTime}:00`;
+    }
+
+    // Create trip object matching backend expectations
+    const tripPayload: {
+      from: string;
+      to: string;
+      date: string;
+      time: string;
+      vehicleType: string;
+      luggageSpace: 'SMALL' | 'MEDIUM' | 'LARGE';
+      drivingLicenseNumber: string;
+      rideUserId: string;
+    } = {
+      from: this.tripData.from,
+      to: this.tripData.to,
+      date: this.tripData.date,
+      time: formattedTime,
+      vehicleType: this.tripData.vehicleType,
+      luggageSpace: this.tripData.luggageSpace as 'SMALL' | 'MEDIUM' | 'LARGE',
+      drivingLicenseNumber: this.tripData.drivingLicenseNumber,
+      rideUserId: userProfile.id
+    };
+
+    console.log('Creating trip with payload:', tripPayload);
+
+    // Save trip
+    this.rideService.createRide(tripPayload).subscribe({
+      next: async (response: any) => {
+        console.log('Trip created successfully:', response);
+        await this.themedAlert.showSuccess('Trip Created!', 'Your trip has been published successfully');
+        // Reset form
+        this.tripData = {
+          from: '',
+          to: '',
+          date: '',
+          time: '',
+          vehicleType: '',
+          luggageSpace: '',
+          drivingLicenseNumber: ''
+        };
+        // Navigate back or reload
+        this.router.navigate(['/user-dashboard']);
+      },
+      error: async (error: any) => {
+        console.error('Failed to create trip:', error);
+        const errorMessage = error?.error?.message || 'Failed to create trip. Please try again.';
+        await this.themedAlert.showError('Error', errorMessage);
+      }
+    });
+  }
+
   loadMyRides() {
     this.rideService.getMyRides().subscribe({
       next: (rides) => {
@@ -95,14 +189,12 @@ export class HaulmateDashboardPage implements OnInit {
   }
 
   async showSuccessAlert(ride: any) {
-    const message = `
-      <div style="text-align: left; padding: 10px 0;">
-        <p style="margin: 8px 0;"><strong>From:</strong> ${ride.from}</p>
-        <p style="margin: 8px 0;"><strong>To:</strong> ${ride.to}</p>
-        <p style="margin: 8px 0;"><strong>Date:</strong> ${ride.date}</p>
-        <p style="margin: 8px 0;"><strong>Time:</strong> ${ride.time}</p>
-      </div>
-    `;
+    const message = `From: ${ride.from}
+To: ${ride.to}
+Date: ${ride.date}
+Time: ${ride.time}
+
+Your ride has been published successfully!`;
     
     await this.themedAlert.showSuccess('Ride Created Successfully!', message);
   }
@@ -194,8 +286,7 @@ export class HaulmateDashboardPage implements OnInit {
   async switchRole() {
     const confirmed = await this.themedAlert.showRoleSwitch(
       'customer',
-      '/customer-dashboard',
-      'Do you want to switch to Customer mode to search rides and send parcels?'
+      'Do you want to switch to Sender mode to search rides and send parcels?'
     );
 
     if (confirmed) {

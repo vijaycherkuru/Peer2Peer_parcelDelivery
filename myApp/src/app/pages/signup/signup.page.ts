@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
-import { AuthService } from '../../core/services/auth.service';
+import { AuthService, RegisterRequest } from '../../core/services/auth.service';
 import { CameraCaptureComponent } from '../../shared/components/camera-capture/camera-capture.component';
 import { WebPhoto } from '../../core/services/web-camera.service';
 import { ThemedAlertService } from '../../core/services/themed-alert.service';
@@ -34,6 +34,7 @@ export class SignupPage implements OnInit {
   profilePhoto: WebPhoto | null = null;
   aadharFront: WebPhoto | null = null;
   aadharBack: WebPhoto | null = null;
+  aadharBackPreview: string | null = null;
 
   constructor(
     private fb: FormBuilder,
@@ -118,7 +119,8 @@ export class SignupPage implements OnInit {
         },
         error: (error) => {
           this.isLoading = false;
-          this.errorMessage = error.error?.message || 'Failed to send OTP. Please try again.';
+          const rawMessage = error.error?.message || 'Failed to send OTP. Please try again.';
+          this.errorMessage = this.themedAlert.cleanMessage(rawMessage);
         }
       });
     } else {
@@ -149,7 +151,8 @@ export class SignupPage implements OnInit {
         },
         error: (error) => {
           this.isLoading = false;
-          this.errorMessage = error.error?.message || 'Invalid OTP. Please try again.';
+          const rawMessage = error.error?.message || 'Invalid OTP. Please try again.';
+          this.errorMessage = this.themedAlert.cleanMessage(rawMessage);
         }
       });
     } else {
@@ -176,38 +179,47 @@ export class SignupPage implements OnInit {
 
     // If user uploaded some but not all documents
     if (hasPartialDocuments && !hasAllDocuments) {
-      this.errorMessage = 'Please upload all three documents or skip KYC';
+      this.errorMessage = this.themedAlert.cleanMessage('Please upload all three documents or skip KYC');
       return;
     }
 
     this.isLoading = true;
     this.errorMessage = '';
 
-    const baseData = {
-      ...this.detailsForm.value,
+    const baseData: RegisterRequest = {
+      name: this.detailsForm.value.name,
+      age: this.detailsForm.value.age,
+      gender: this.detailsForm.value.gender.toUpperCase(), // Convert to uppercase for backend
       phone: this.verifiedPhone,
+      email: this.detailsForm.value.email,
+      password: this.detailsForm.value.password,
+      street: this.detailsForm.value.street,
+      city: this.detailsForm.value.city,
+      state: this.detailsForm.value.state,
+      zipCode: this.detailsForm.value.zipCode,
+      country: this.detailsForm.value.country,
       verificationToken: this.verificationToken
     };
 
-    delete baseData.confirmPassword;
-
-    // Use different API based on whether KYC documents are provided
+    // Use multipart form data approach for registration with KYC
     if (hasAllDocuments) {
-      // Register with KYC documents
-      const registerData = {
-        ...baseData,
-        profilePhoto: this.profilePhoto?.base64,
-        aadharFront: this.aadharFront?.base64,
-        aadharBack: this.aadharBack?.base64
-      };
-
-      this.authService.register(registerData).subscribe({
-        next: (response) => {
-          this.handleRegistrationSuccess();
-        },
-        error: (error) => {
-          this.handleRegistrationError(error);
-        }
+      // Convert WebPhoto to File objects
+      Promise.all([
+        this.webPhotoToFile(this.profilePhoto!, 'profile_photo.jpg'),
+        this.webPhotoToFile(this.aadharFront!, 'aadhar_front.jpg'),
+        this.webPhotoToFile(this.aadharBack!, 'aadhar_back.jpg')
+      ]).then(([profileFile, aadharFrontFile, aadharBackFile]) => {
+        this.authService.registerWithKyc(baseData, profileFile, aadharFrontFile, aadharBackFile).subscribe({
+          next: (response) => {
+            this.handleRegistrationSuccess();
+          },
+          error: (error) => {
+            this.handleRegistrationError(error);
+          }
+        });
+      }).catch(error => {
+        console.error('Error converting photos to files:', error);
+        this.handleRegistrationError({ error: { message: 'Failed to process photos' } });
       });
     } else {
       // Register without KYC documents (simple registration)
@@ -240,7 +252,25 @@ export class SignupPage implements OnInit {
 
   private handleRegistrationError(error: any) {
     this.isLoading = false;
-    this.errorMessage = error.error?.message || 'Registration failed. Please try again.';
+    const rawMessage = error.error?.message || 'Registration failed. Please try again.';
+    this.errorMessage = this.themedAlert.cleanMessage(rawMessage);
+  }
+
+  // Helper method to convert WebPhoto to File
+  private async webPhotoToFile(webPhoto: WebPhoto, fileName: string): Promise<File> {
+    if (webPhoto.base64) {
+      // Convert base64 to blob
+      const response = await fetch(webPhoto.base64);
+      const blob = await response.blob();
+      return new File([blob], fileName, { type: 'image/jpeg' });
+    } else if (webPhoto.webPath) {
+      // Fetch from web path
+      const response = await fetch(webPhoto.webPath);
+      const blob = await response.blob();
+      return new File([blob], fileName, { type: blob.type || 'image/jpeg' });
+    } else {
+      throw new Error('Invalid WebPhoto format');
+    }
   }
 
   // Camera Functions

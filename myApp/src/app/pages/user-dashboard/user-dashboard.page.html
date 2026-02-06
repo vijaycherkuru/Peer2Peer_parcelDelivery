@@ -1,0 +1,150 @@
+<ion-content [fullscreen]="true" class="dashboard-content">
+  <!-- Header Section with Gradient Background -->
+  <div class="header-section">
+    <div class="header-content">
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <div class="welcome-section">
+          <p class="welcome-text">Welcome,</p>
+          <h1 class="user-name">{{ userName }}</h1>
+        </div>
+        <div class="header-actions">
+          <ion-button fill="clear" class="header-btn" (click)="openMessages()">
+            <ion-icon name="chatbubble-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" class="header-btn" (click)="openNotifications()">
+            <ion-icon name="notifications-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" class="header-btn" (click)="openProfileMenu($event)">
+            <ion-icon name="person-circle-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-container">
+        <div class="stat-card">
+          <ion-icon name="airplane-outline" class="stat-icon"></ion-icon>
+          <div class="stat-number">
+            <ion-spinner *ngIf="isLoadingStats" name="dots"></ion-spinner>
+            <span *ngIf="!isLoadingStats">{{ userStats.activeTrips }}</span>
+          </div>
+          <div class="stat-label">Active Trips</div>
+        </div>
+        <div class="stat-card">
+          <ion-icon name="cube-outline" class="stat-icon"></ion-icon>
+          <div class="stat-number">
+            <ion-spinner *ngIf="isLoadingStats" name="dots"></ion-spinner>
+            <span *ngIf="!isLoadingStats">{{ userStats.deliveries }}</span>
+          </div>
+          <div class="stat-label">Deliveries</div>
+        </div>
+        <div class="stat-card">
+          <ion-icon name="trending-up-outline" class="stat-icon"></ion-icon>
+          <div class="stat-number">
+            <ion-spinner *ngIf="isLoadingStats" name="dots"></ion-spinner>
+            <span *ngIf="!isLoadingStats">{{ userStats.successRate }}</span>
+          </div>
+          <div class="stat-label">Success Rate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Action Cards -->
+    <div class="action-cards">
+      <div class="action-card send-package" (click)="sendPackage()">
+        <div class="card-content">
+          <h3>Send Package</h3>
+          <p>Ship your items worldwide</p>
+        </div>
+      </div>
+      
+      <div class="action-card create-trip" (click)="createTrip()">
+        <div class="card-content">
+          <h3>Create Trip</h3>
+          <p>Earn while traveling</p>
+        </div>
+        <div class="card-icon">
+          <ion-icon name="airplane"></ion-icon>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Deliveries Section -->
+    <div class="deliveries-section">
+      <div class="section-header">
+        <h2>Active Deliveries</h2>
+        <ion-button fill="clear" size="small" (click)="viewAllDeliveries()">
+          View All
+        </ion-button>
+      </div>
+
+      <div class="deliveries-list">
+        <!-- Loading State -->
+        <div *ngIf="isLoadingDeliveries" class="loading-container">
+          <ion-spinner name="dots"></ion-spinner>
+          <p>Loading deliveries...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!isLoadingDeliveries && activeDeliveries.length === 0" class="empty-state">
+          <ion-icon name="cube-outline" class="empty-icon"></ion-icon>
+          <h3>No Active Deliveries</h3>
+          <p>You don't have any active deliveries at the moment.</p>
+          <ion-button fill="outline" (click)="sendPackage()">
+            Send Your First Package
+          </ion-button>
+        </div>
+
+        <!-- Deliveries List -->
+        <div 
+          *ngFor="let delivery of activeDeliveries" 
+          class="delivery-item"
+          (click)="viewDeliveryDetails(delivery)"
+        >
+          <div class="delivery-info">
+            <div class="delivery-id">{{ delivery.id }}</div>
+            <div class="delivery-route">{{ delivery.route }}</div>
+            <div class="delivery-sender">
+              <div class="sender-avatar">{{ delivery.sender.charAt(0).toUpperCase() }}</div>
+              <span>{{ delivery.sender }}</span>
+            </div>
+          </div>
+          <div class="delivery-status">
+            <span class="status-badge" [ngClass]="delivery.status.toLowerCase().replace(' ', '-')">
+              {{ delivery.status }}
+            </span>
+          </div>
+          <div class="delivery-progress">
+            <div class="progress-bar">
+              <div class="progress-fill" [style.width.%]="delivery.progress"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div class="nav-item active">
+      <ion-icon name="home"></ion-icon>
+      <span>Home</span>
+    </div>
+    <div class="nav-item" (click)="createTrip()">
+      <ion-icon name="airplane-outline"></ion-icon>
+      <span>Travelers</span>
+    </div>
+    <div class="nav-item" (click)="openMessages()">
+      <ion-icon name="chatbubble-outline"></ion-icon>
+      <span>Messages</span>
+    </div>
+    <div class="nav-item" (click)="openProfileMenu($event)">
+      <ion-icon name="person-outline"></ion-icon>
+      <span>Profile</span>
+    </div>
+  </div>
+</ion-content>

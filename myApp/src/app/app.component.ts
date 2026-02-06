@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { RouterModule } from '@angular/router';
 import { ThemeService } from './core/services/theme.service';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
@@ -15,7 +16,9 @@ export class AppComponent implements OnInit {
     private themeService: ThemeService,
     private renderer: Renderer2
   ) {
-    console.log('App Component Initialized');
+    if (!environment.production) {
+      console.log('App Component Initialized');
+    }
     this.initializeTheme();
   }
 
@@ -25,10 +28,10 @@ export class AppComponent implements OnInit {
   }
 
   private initializeTheme(): void {
-    // Theme service automatically initializes and applies saved preference
-    this.themeService.isDarkMode$.subscribe(isDark => {
-      console.log(`Theme changed: ${isDark ? 'Dark' : 'Light'} mode`);
-    });
+    // Theme service automatically initializes consistent theme
+    if (!environment.production) {
+      console.log('Consistent theme applied');
+    }
   }
 
   private setupNavigationTracking(): void {

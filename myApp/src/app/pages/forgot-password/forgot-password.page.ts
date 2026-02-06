@@ -77,7 +77,8 @@ export class ForgotPasswordPage {
         },
         error: async (error) => {
           await loading.dismiss();
-          this.errorMessage = error.error?.message || 'Failed to send OTP. Please try again.';
+          const rawMessage = error.error?.message || 'Failed to send OTP. Please try again.';
+          this.errorMessage = this.themedAlert.cleanMessage(rawMessage);
         }
       });
     } else {
@@ -104,7 +105,8 @@ export class ForgotPasswordPage {
         },
         error: async (error) => {
           await loading.dismiss();
-          this.errorMessage = error.error?.message || 'Failed to reset password. Please check your OTP and try again.';
+          const rawMessage = error.error?.message || 'Failed to reset password. Please check your OTP and try again.';
+          this.errorMessage = this.themedAlert.cleanMessage(rawMessage);
         }
       });
     } else {

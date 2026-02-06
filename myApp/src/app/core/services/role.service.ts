@@ -25,7 +25,7 @@ export class RoleService {
 
   switchRole(): string {
     const currentRole = this.getCurrentRole();
-    const newRole = currentRole === 'customer' ? 'haulmate' : 'customer';
+    const newRole = currentRole === 'sender' ? 'Traveller' : 'sender';
     this.setRole(newRole);
     return newRole;
   }

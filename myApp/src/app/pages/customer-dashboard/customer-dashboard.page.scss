@@ -1,6 +1,491 @@
-ion-header {
-  .profile-icon {
-    font-size: 28px;
+// Send Package Page Styles
+.send-package-content {
+  --background: #f5f5f5;
+}
+
+.header-section {
+  background: var(--app-gradient);
+  padding: 0;
+  margin: 0;
+  border-radius: 0 0 30px 30px;
+  position: relative;
+  overflow: hidden;
+}
+
+.header-content {
+  padding: 50px 20px 30px;
+  position: relative;
+  z-index: 2;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.back-button {
+  --color: white;
+  --background: transparent;
+  --border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  margin-right: 16px;
+  margin-left: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  
+  ion-icon {
+    font-size: 24px;
+  }
+}
+
+.page-title {
+  color: white;
+  font-size: 24px;
+  font-weight: 400;
+  margin: 0;
+  font-family: var(--app-font-family);
+  letter-spacing: 0;
+}
+
+.page-subtitle {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 16px;
+  margin: 0;
+  font-family: var(--app-font-family);
+  padding-left: 56px; // Align with title (back button width + margin)
+}
+
+.form-container {
+  padding: 24px 20px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.form-group {
+  margin-bottom: 24px;
+  
+  &.half-width {
+    flex: 1;
+  }
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+  
+  .form-group {
+    margin-bottom: 24px;
+  }
+}
+
+.form-label {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  color: #666;
+  margin-bottom: 8px;
+  font-family: var(--app-font-family);
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e0e0e0;
+  padding: 0 16px;
+  min-height: 56px;
+  
+  &:focus-within {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+}
+
+.input-icon {
+  font-size: 20px;
+  color: #667eea;
+  margin-right: 12px;
+  
+  &.destination-icon {
+    color: #e91e63;
+  }
+}
+
+.custom-input {
+  --background: transparent;
+  --color: #333;
+  --placeholder-color: #999;
+  --padding-start: 0;
+  --padding-end: 0;
+  border: none;
+  font-size: 16px;
+  font-family: var(--app-font-family);
+}
+
+.package-size-options {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+
+.size-option {
+  flex: 1;
+  background: white;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 16px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 0; // Allow flex items to shrink
+  
+  &:hover {
+    border-color: #667eea;
+    transform: translateY(-2px);
+  }
+  
+  &.selected {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.05);
+    
+    .size-label {
+      color: #667eea;
+      font-weight: 600;
+    }
+  }
+}
+
+.package-icon {
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+
+.size-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 2px;
+  font-family: var(--app-font-family);
+}
+
+.size-weight {
+  font-size: 11px;
+  color: #666;
+  font-family: var(--app-font-family);
+}
+
+.search-button {
+  --background: #667eea;
+  --background-hover: #5a6fd8;
+  --color: white;
+  --border-radius: 12px;
+  height: 56px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: var(--app-font-family);
+  margin-top: 24px;
+  
+  &[disabled] {
+    --background: #ccc;
+    --color: #999;
+  }
+}
+
+.results-container {
+  padding: 0 20px 24px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.section-title {
+  margin: 20px 0 16px;
+
+  h3 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+    font-family: var(--app-font-family);
+  }
+}
+
+// Ride Card Styles
+.ride-card {
+  margin-bottom: 16px;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  .ride-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+
+    .driver-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      ion-avatar {
+        width: 48px;
+        height: 48px;
+
+        ion-icon {
+          font-size: 48px;
+          color: var(--ion-color-medium);
+        }
+      }
+
+      h4 {
+        margin: 0 0 4px;
+        font-size: 16px;
+        font-weight: 600;
+        font-family: var(--app-font-family);
+      }
+
+      .phone {
+        margin: 0;
+        font-size: 13px;
+        color: var(--ion-color-medium);
+        font-family: var(--app-font-family);
+      }
+    }
+  }
+
+  .route-info {
+    margin: 16px 0;
+    padding: 18px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    border-left: 4px solid #667eea;
+    border: 1px solid #e0e0e0;
+
+    .location {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+
+      ion-icon {
+        font-size: 24px;
+        margin-top: 2px;
+      }
+
+      strong {
+        display: block;
+        font-size: 16px;
+        margin-bottom: 4px;
+        font-family: var(--app-font-family);
+      }
+
+      p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--ion-color-medium);
+        font-family: var(--app-font-family);
+      }
+    }
+
+    .route-line {
+      width: 2px;
+      height: 20px;
+      background: var(--ion-color-medium);
+      margin: 8px 0 8px 11px;
+    }
+  }
+
+  .ride-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-top: 1px solid #e0e0e0;
+    border-bottom: 1px solid #e0e0e0;
+    margin: 16px 0;
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-family: var(--app-font-family);
+
+      ion-icon {
+        font-size: 20px;
+        color: var(--ion-color-medium);
+      }
+
+      &.price {
+        strong {
+          color: var(--ion-color-success);
+          font-size: 18px;
+        }
+      }
+    }
+  }
+
+  .ride-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+
+    ion-button {
+      flex: 1;
+      --border-radius: 10px;
+      height: 44px;
+      font-weight: 600;
+      font-family: var(--app-font-family);
+    }
+  }
+}
+
+// Empty State
+.empty-state {
+  text-align: center;
+  padding: 80px 20px;
+  color: #666;
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 16px;
+  margin: 20px;
+
+  ion-icon {
+    font-size: 100px;
+    opacity: 0.2;
+    margin-bottom: 20px;
+    color: #667eea;
+  }
+
+  p {
+    font-size: 16px;
+    margin: 0;
+    font-weight: 500;
+    font-family: var(--app-font-family);
+  }
+}
+
+// Autocomplete Styles for new design
+.autocomplete-wrapper {
+  position: relative;
+
+  .suggestions-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    margin-top: 4px;
+
+    .suggestion-item {
+      padding: 12px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 14px;
+      color: #333;
+      transition: background 0.2s ease;
+      font-family: var(--app-font-family);
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &:hover {
+        background: #f5f5f5;
+      }
+
+      &:active {
+        background: rgba(102, 126, 234, 0.1);
+      }
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 480px) {
+  .header-content {
+    padding: 40px 16px 24px;
+  }
+  
+  .page-title {
+    font-size: 22px;
+  }
+  
+  .page-subtitle {
+    font-size: 14px;
+    padding-left: 52px; // Adjust for smaller back button
+  }
+  
+  .back-button {
+    width: 36px;
+    height: 36px;
+    margin-right: 12px;
+    
+    ion-icon {
+      font-size: 20px;
+    }
+  }
+  
+  .form-container {
+    padding: 20px 16px;
+  }
+  
+  .results-container {
+    padding: 0 16px 24px;
+  }
+  
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+  
+  .package-size-options {
+    gap: 8px; // Reduce gap on mobile but keep single row
+  }
+  
+  .size-option {
+    padding: 12px 6px;
+  }
+  
+  .package-icon {
+    font-size: 24px;
+    margin-bottom: 4px;
+  }
+  
+  .size-label {
+    font-size: 12px;
+  }
+  
+  .size-weight {
+    font-size: 10px;
+  }
+}
+
+@media (min-width: 768px) {
+  .header-content {
+    padding: 60px 40px 40px;
+  }
+  
+  .form-container {
+    padding: 32px 40px;
+  }
+  
+  .results-container {
+    padding: 0 40px 32px;
   }
 }
 
@@ -85,6 +570,56 @@ ion-header {
     padding: 20px;
   }
 
+  // Step styling
+  .search-step {
+    .step-header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--app-border);
+
+      h3 {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0 0 8px;
+        color: var(--ion-color-primary);
+      }
+
+      p {
+        font-size: 14px;
+        color: var(--ion-color-medium);
+        margin: 0;
+      }
+    }
+
+    .step-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+
+      .back-button {
+        flex: 1;
+        --border-radius: 12px;
+        height: 48px;
+        font-weight: 600;
+      }
+
+      .search-button {
+        flex: 2;
+        --border-radius: 12px;
+        height: 48px;
+        font-weight: 600;
+      }
+    }
+
+    .reset-button {
+      width: 100%;
+      margin-top: 12px;
+      --color: var(--ion-color-medium);
+      font-size: 14px;
+    }
+  }
+
   ion-item {
     --background: var(--app-surface);
     --color: var(--app-text-primary);
@@ -114,7 +649,17 @@ ion-header {
 
     ion-label {
       --color: var(--app-text-primary);
+      font-weight: 600;
+      font-size: 14px;
     }
+  }
+
+  .next-button {
+    margin-top: 20px;
+    --border-radius: 12px;
+    height: 48px;
+    font-weight: 600;
+    width: 100%;
   }
 
   .advanced-toggle {
@@ -351,20 +896,19 @@ ion-header {
     .photo-item {
       position: relative;
       width: 100%;
-      padding-top: 75%;
+      padding-top: 75%; // 4:3 aspect ratio
       border-radius: 12px;
       overflow: hidden;
       background: var(--app-surface);
       border: 1px solid var(--app-border);
       box-shadow: 0 2px 8px var(--app-shadow);
 
-      img {
+      app-secure-image {
         position: absolute;
         top: 0;
         left: 0;
         width: 100%;
         height: 100%;
-        object-fit: cover;
       }
     }
   }

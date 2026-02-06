@@ -18,9 +18,19 @@ export class ProfileMenuComponent {
     private authService: AuthService
   ) {}
 
+  async navigateToDashboard() {
+    await this.popoverCtrl.dismiss();
+    this.router.navigate(['/dashboard']);
+  }
+
   async navigateToProfile() {
     await this.popoverCtrl.dismiss();
     this.router.navigate(['/profile']);
+  }
+
+  async navigateToMpinSettings() {
+    await this.popoverCtrl.dismiss();
+    this.router.navigate(['/mpin-settings']);
   }
 
   async navigateToSettings() {

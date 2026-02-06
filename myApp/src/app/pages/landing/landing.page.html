@@ -1,0 +1,86 @@
+<ion-content [fullscreen]="true" class="landing-content">
+  <div class="landing-container">
+    
+    <!-- App Icon -->
+    <div class="app-icon-container">
+      <div class="app-icon">
+        <div class="icon-background">
+          <!-- Plane Icon -->
+          <svg class="plane-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21 16V14L13 9V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9L2 14V16L10 13.5V19L8 20.5V22L11.5 21L15 22V20.5L13 19V13.5L21 16Z" fill="#E91E63"/>
+          </svg>
+          
+          <!-- Package/Box Icon -->
+          <svg class="box-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#3F51B5"/>
+            <path d="M2 17L12 22L22 17" stroke="#3F51B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12L12 17L22 12" stroke="#3F51B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- App Name -->
+    <h1 class="app-name">ParcelGo</h1>
+
+    <!-- Tagline -->
+    <p class="tagline">
+      Connect travelers with senders.<br>
+      Ship smarter, travel lighter, earn<br>
+      more.
+    </p>
+
+    <!-- Features List -->
+    <div class="features-list">
+      
+      <!-- Feature 1 -->
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="currentColor"/>
+            <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="feature-text">Send packages anywhere</span>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21 16V14L13 9V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9L2 14V16L10 13.5V19L8 20.5V22L11.5 21L15 22V20.5L13 19V13.5L21 16Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="feature-text">Earn while you travel</span>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 1L3 5V11C3 16.55 6.84 21.74 12 23C17.16 21.74 21 16.55 21 11V5L12 1Z" fill="currentColor"/>
+            <path d="M9 12L11 14L15 10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="feature-text">Safe & secure deliveries</span>
+      </div>
+
+    </div>
+
+    <!-- Get Started Button -->
+    <ion-button 
+      expand="block" 
+      class="get-started-btn"
+      (click)="getStarted()">
+      <span>Get Started</span>
+      <ion-icon name="arrow-forward" slot="end"></ion-icon>
+    </ion-button>
+
+    <!-- Bottom Text -->
+    <p class="bottom-text">
+      Join thousands of travelers and senders worldwide
+    </p>
+
+  </div>
+</ion-content>

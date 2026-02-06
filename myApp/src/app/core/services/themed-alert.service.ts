@@ -1,64 +1,94 @@
 import { Injectable } from '@angular/core';
 import { AlertController, AlertOptions } from '@ionic/angular';
-import { ThemeService } from './theme.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ThemedAlertService {
-  private isDarkMode = false;
 
   constructor(
-    private alertController: AlertController,
-    private themeService: ThemeService
-  ) {
-    // Subscribe to theme changes
-    this.themeService.isDarkMode$.subscribe(isDark => {
-      this.isDarkMode = isDark;
-    });
-  }
+    private alertController: AlertController
+  ) {}
 
   async create(options: AlertOptions): Promise<HTMLIonAlertElement> {
-    // Apply theme-aware styling
-    const themedOptions: AlertOptions = {
+    // Strip HTML from all text content and apply consistent theme styling
+    const cleanOptions: AlertOptions = {
       ...options,
-      cssClass: this.getThemedCssClass(options.cssClass),
-      message: this.wrapMessageWithTheming(typeof options.message === 'string' ? options.message : '')
+      header: options.header ? this.stripHtmlTags(options.header) : options.header,
+      message: options.message ? this.stripHtmlTags(options.message) : options.message,
+      subHeader: options.subHeader ? this.stripHtmlTags(options.subHeader) : options.subHeader,
+      cssClass: this.getThemedCssClass(options.cssClass)
     };
 
-    return this.alertController.create(themedOptions);
+    // Clean button texts if they exist
+    if (cleanOptions.buttons) {
+      cleanOptions.buttons = cleanOptions.buttons.map(button => {
+        if (typeof button === 'string') {
+          return this.stripHtmlTags(button);
+        } else if (typeof button === 'object' && button.text) {
+          return {
+            ...button,
+            text: this.stripHtmlTags(button.text)
+          };
+        }
+        return button;
+      });
+    }
+
+    return this.alertController.create(cleanOptions);
+  }
+
+  /**
+   * Utility method to clean any message from HTML content
+   * Can be used by other services or components
+   * Accepts both string and IonicSafeString types
+   */
+  public cleanMessage(message: string | any): string {
+    return this.stripHtmlTags(message);
   }
 
   async showSuccess(header: string, message: string, buttons: any[] = ['OK']): Promise<void> {
-    const alert = await this.create({
-      header,
-      message: this.wrapSuccessMessage(message),
+    // Strip any HTML tags from both header and message to prevent HTML rendering issues
+    const cleanHeader = this.stripHtmlTags(header);
+    const cleanMessage = this.stripHtmlTags(message);
+    
+    const alert = await this.alertController.create({
+      header: cleanHeader,
+      message: cleanMessage,
       buttons,
-      cssClass: 'success-alert'
+      cssClass: this.getThemedCssClass('success-alert')
     });
     await alert.present();
   }
 
   async showError(header: string, message: string, buttons: any[] = ['OK']): Promise<void> {
-    const alert = await this.create({
-      header,
-      message: this.wrapErrorMessage(message),
+    // Strip any HTML tags from both header and message to prevent HTML rendering issues
+    const cleanHeader = this.stripHtmlTags(header);
+    const cleanMessage = this.stripHtmlTags(message);
+    
+    const alert = await this.alertController.create({
+      header: cleanHeader,
+      message: cleanMessage,
       buttons,
-      cssClass: 'error-alert'
+      cssClass: this.getThemedCssClass('error-alert')
     });
     await alert.present();
   }
 
   async showConfirm(
-    header: string, 
-    message: string, 
+    header: string,
+    message: string,
     confirmText: string = 'Confirm',
     cancelText: string = 'Cancel'
   ): Promise<boolean> {
+    // Strip any HTML tags from both header and message to prevent HTML rendering issues
+    const cleanHeader = this.stripHtmlTags(header);
+    const cleanMessage = this.stripHtmlTags(message);
+    
     return new Promise(async (resolve) => {
-      const alert = await this.create({
-        header,
-        message: this.wrapConfirmMessage(message),
+      const alert = await this.alertController.create({
+        header: cleanHeader,
+        message: cleanMessage,
         buttons: [
           {
             text: cancelText,
@@ -70,93 +100,68 @@ export class ThemedAlertService {
             handler: () => resolve(true)
           }
         ],
-        cssClass: 'confirm-alert'
+        cssClass: this.getThemedCssClass('confirm-alert')
       });
       await alert.present();
     });
   }
 
-  async showRoleSwitch(
-    targetRole: string,
-    targetDashboard: string,
-    description: string
-  ): Promise<boolean> {
-    const roleTitle = targetRole === 'customer' ? 'Customer Mode' : 'HaulMate Mode';
+  async showRoleSwitch(header: string, message: string): Promise<boolean> {
+    // Strip any HTML tags from both header and message to prevent HTML rendering issues
+    const cleanHeader = this.stripHtmlTags(header);
+    const cleanMessage = this.stripHtmlTags(message);
     
     return new Promise(async (resolve) => {
-      const alert = await this.create({
-        header: `Switch to ${roleTitle}`,
-        message: this.wrapRoleSwitchMessage(description),
+      const alert = await this.alertController.create({
+        header: cleanHeader,
+        message: cleanMessage,
         buttons: [
           {
             text: 'Cancel',
             role: 'cancel',
-            cssClass: 'alert-button-cancel',
             handler: () => resolve(false)
           },
           {
-            text: 'Switch',
-            cssClass: 'alert-button-confirm',
+            text: 'Switch Role',
             handler: () => resolve(true)
           }
         ],
-        cssClass: 'role-switch-alert'
+        cssClass: this.getThemedCssClass('role-switch-alert')
       });
       await alert.present();
     });
   }
 
   private getThemedCssClass(existingClass?: string | string[]): string {
-    const themeClass = this.isDarkMode ? 'dark-theme-alert' : 'light-theme-alert';
+    // Apply consistent theme class
+    const themeClass = 'consistent-theme-alert';
+    
+    if (!existingClass) {
+      return themeClass;
+    }
     
     if (Array.isArray(existingClass)) {
       return [...existingClass, themeClass].join(' ');
     }
     
-    return existingClass ? `${existingClass} ${themeClass}` : themeClass;
+    return `${existingClass} ${themeClass}`;
   }
 
-  private wrapMessageWithTheming(message: string): string {
-    return `
-      <div class="themed-alert-content">
-        ${message}
-      </div>
-    `;
-  }
-
-  private wrapSuccessMessage(message: string): string {
-    return `
-      <div class="themed-alert-content success-content">
-        <ion-icon name="checkmark-circle" class="success-icon"></ion-icon>
-        <div class="message-text">${message}</div>
-      </div>
-    `;
-  }
-
-  private wrapErrorMessage(message: string): string {
-    return `
-      <div class="themed-alert-content error-content">
-        <ion-icon name="alert-circle" class="error-icon"></ion-icon>
-        <div class="message-text">${message}</div>
-      </div>
-    `;
-  }
-
-  private wrapConfirmMessage(message: string): string {
-    return `
-      <div class="themed-alert-content confirm-content">
-        <ion-icon name="help-circle" class="confirm-icon"></ion-icon>
-        <div class="message-text">${message}</div>
-      </div>
-    `;
-  }
-
-  private wrapRoleSwitchMessage(message: string): string {
-    return `
-      <div class="themed-alert-content role-switch-content">
-        <ion-icon name="swap-horizontal" class="role-switch-icon"></ion-icon>
-        <div class="message-text">${message}</div>
-      </div>
-    `;
+  private stripHtmlTags(input: string | any): string {
+    if (!input) return '';
+    
+    // Handle IonicSafeString or similar objects
+    const stringValue = typeof input === 'string' ? input : String(input);
+    
+    // Remove HTML tags and decode HTML entities
+    return stringValue
+      .replace(/<[^>]*>/g, '') // Remove HTML tags
+      .replace(/&nbsp;/g, ' ') // Replace &nbsp; with space
+      .replace(/&amp;/g, '&')  // Replace &amp; with &
+      .replace(/&lt;/g, '<')   // Replace &lt; with <
+      .replace(/&gt;/g, '>')   // Replace &gt; with >
+      .replace(/&quot;/g, '"') // Replace &quot; with "
+      .replace(/&#39;/g, "'")  // Replace &#39; with '
+      .trim();
   }
 }

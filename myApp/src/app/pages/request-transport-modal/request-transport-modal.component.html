@@ -102,13 +102,16 @@
       <!-- Photo Upload Section -->
       <div class="photo-section">
         <h3>Upload Goods Photos *</h3>
-        <p class="photo-hint">Please upload 2 clear photos of your goods</p>
+        <p class="photo-hint">Please upload 2 clear photos of your goods (Max 5MB each)</p>
 
         <div class="photos-grid">
           <!-- Photo 1 -->
           <div class="photo-upload">
             <div class="photo-preview" *ngIf="photo1Preview">
               <img [src]="photo1Preview" alt="Photo 1">
+              <div class="photo-info" *ngIf="photo1">
+                <small>{{ (photo1.size / 1024 / 1024).toFixed(2) }}MB</small>
+              </div>
               <ion-button 
                 fill="clear" 
                 size="small" 
@@ -133,6 +136,9 @@
           <div class="photo-upload">
             <div class="photo-preview" *ngIf="photo2Preview">
               <img [src]="photo2Preview" alt="Photo 2">
+              <div class="photo-info" *ngIf="photo2">
+                <small>{{ (photo2.size / 1024 / 1024).toFixed(2) }}MB</small>
+              </div>
               <ion-button 
                 fill="clear" 
                 size="small" 
@@ -152,6 +158,16 @@
               Photo 2
             </ion-button>
           </div>
+        </div>
+
+        <div class="photo-guidelines">
+          <h4>Photo Guidelines:</h4>
+          <ul>
+            <li>Maximum file size: 5MB per image</li>
+            <li>Supported formats: JPG, PNG, WEBP</li>
+            <li>Take clear, well-lit photos</li>
+            <li>Show the goods from different angles</li>
+          </ul>
         </div>
       </div>
 

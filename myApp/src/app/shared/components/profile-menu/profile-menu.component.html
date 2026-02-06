@@ -1,7 +1,17 @@
 <ion-list class="profile-menu">
+  <ion-item button (click)="navigateToDashboard()" lines="none">
+    <ion-icon name="home-outline" slot="start"></ion-icon>
+    <ion-label>Dashboard</ion-label>
+  </ion-item>
+  
   <ion-item button (click)="navigateToProfile()" lines="none">
     <ion-icon name="person-outline" slot="start"></ion-icon>
     <ion-label>Profile</ion-label>
+  </ion-item>
+  
+  <ion-item button (click)="navigateToMpinSettings()" lines="none">
+    <ion-icon name="shield-checkmark-outline" slot="start"></ion-icon>
+    <ion-label>MPIN Settings</ion-label>
   </ion-item>
   
   <ion-item button (click)="navigateToSettings()" lines="none">

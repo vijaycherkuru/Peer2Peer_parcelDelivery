@@ -1,0 +1,240 @@
+.landing-content {
+  --background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #e91e63 100%);
+  
+  .landing-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 40px 24px;
+    text-align: center;
+    position: relative;
+  }
+
+  // App Icon Container
+  .app-icon-container {
+    margin-bottom: 32px;
+    
+    .app-icon {
+      width: 120px;
+      height: 120px;
+      position: relative;
+      
+      .icon-background {
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        backdrop-filter: blur(10px);
+        
+        .plane-icon {
+          width: 32px;
+          height: 32px;
+          position: absolute;
+          top: 20px;
+          right: 20px;
+          transform: rotate(-15deg);
+        }
+        
+        .box-icon {
+          width: 48px;
+          height: 48px;
+          position: absolute;
+          bottom: 24px;
+          left: 24px;
+        }
+      }
+    }
+  }
+
+  // App Name
+  .app-name {
+    font-size: 48px;
+    font-weight: 300;
+    color: white;
+    margin: 0 0 24px 0;
+    letter-spacing: -1px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  // Tagline
+  .tagline {
+    font-size: 18px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.4;
+    margin: 0 0 48px 0;
+    max-width: 280px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  // Features List
+  .features-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-bottom: 48px;
+    width: 100%;
+    max-width: 320px;
+    
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      
+      .feature-icon {
+        width: 24px;
+        height: 24px;
+        color: rgba(255, 255, 255, 0.9);
+        flex-shrink: 0;
+        
+        svg {
+          width: 100%;
+          height: 100%;
+        }
+      }
+      
+      .feature-text {
+        font-size: 16px;
+        font-weight: 400;
+        color: rgba(255, 255, 255, 0.9);
+        text-align: left;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }
+    }
+  }
+
+  // Get Started Button
+  .get-started-btn {
+    --background: rgba(255, 255, 255, 0.95);
+    --color: #667eea;
+    --border-radius: 16px;
+    --padding-top: 16px;
+    --padding-bottom: 16px;
+    --padding-start: 32px;
+    --padding-end: 32px;
+    --box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 32px 0;
+    width: 100%;
+    max-width: 320px;
+    height: 56px;
+    
+    ion-icon {
+      margin-left: 8px;
+      font-size: 20px;
+    }
+    
+    &:hover {
+      --background: rgba(255, 255, 255, 1);
+      transform: translateY(-2px);
+      --box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    }
+  }
+
+  // Bottom Text
+  .bottom-text {
+    font-size: 14px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0;
+    max-width: 280px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+// Responsive Design
+@media (max-width: 480px) {
+  .landing-content {
+    .landing-container {
+      padding: 32px 20px;
+    }
+    
+    .app-name {
+      font-size: 40px;
+    }
+    
+    .tagline {
+      font-size: 16px;
+    }
+    
+    .features-list {
+      .feature-item {
+        padding: 14px 16px;
+        
+        .feature-text {
+          font-size: 15px;
+        }
+      }
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .landing-content {
+    .landing-container {
+      padding: 60px 40px;
+    }
+    
+    .app-icon-container {
+      .app-icon {
+        width: 140px;
+        height: 140px;
+        
+        .icon-background {
+          border-radius: 32px;
+          
+          .plane-icon {
+            width: 36px;
+            height: 36px;
+          }
+          
+          .box-icon {
+            width: 56px;
+            height: 56px;
+          }
+        }
+      }
+    }
+    
+    .app-name {
+      font-size: 56px;
+    }
+    
+    .tagline {
+      font-size: 20px;
+      max-width: 320px;
+    }
+    
+    .features-list {
+      max-width: 360px;
+      
+      .feature-item {
+        padding: 18px 24px;
+        
+        .feature-text {
+          font-size: 17px;
+        }
+      }
+    }
+    
+    .get-started-btn {
+      max-width: 360px;
+      height: 60px;
+      font-size: 19px;
+    }
+  }
+}

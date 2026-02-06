@@ -8,7 +8,7 @@
     </div>
 
     <!-- Login Form -->
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" *ngIf="!showMpinLogin">
       <h2 class="form-title">Welcome Back</h2>
       <p class="form-subtitle">Sign in to continue</p>
 
@@ -71,6 +71,20 @@
         <span *ngIf="!isLoading">Sign In</span>
       </ion-button>
 
+      <!-- MPIN Login Option -->
+      <div class="mpin-option" *ngIf="mpinService.canUseMpin()">
+        <ion-button 
+          fill="outline" 
+          expand="block"
+          (click)="switchToMpinLogin()"
+          [disabled]="isLoading"
+          class="mpin-switch-button"
+        >
+          <ion-icon name="shield-checkmark-outline" slot="start"></ion-icon>
+          Use MPIN Instead
+        </ion-button>
+      </div>
+
       <!-- Divider -->
       <div class="divider">
         <span>or continue with</span>
@@ -91,5 +105,10 @@
         <p>New here? <a routerLink="/signup">Create Account</a></p>
       </div>
     </form>
+
+    <!-- MPIN Login -->
+    <div *ngIf="showMpinLogin" class="mpin-login-section">
+      <app-mpin-login (switchToPassword)="switchToPasswordLogin()"></app-mpin-login>
+    </div>
   </div>
 </ion-content>

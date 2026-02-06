@@ -5,6 +5,7 @@ import { IonicModule, ModalController } from '@ionic/angular';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { TransportRequestService } from '../../core/services/transport-request.service';
 import { UserService } from '../../core/services/user.service';
+import { ThemedAlertService } from '../../core/services/themed-alert.service';
 
 @Component({
   selector: 'app-request-transport-modal',
@@ -41,7 +42,8 @@ export class RequestTransportModalComponent implements OnInit {
     private fb: FormBuilder,
     private modalCtrl: ModalController,
     private transportRequestService: TransportRequestService,
-    private userService: UserService
+    private userService: UserService,
+    private themedAlert: ThemedAlertService
   ) {}
 
   ngOnInit() {
@@ -65,10 +67,12 @@ export class RequestTransportModalComponent implements OnInit {
   async selectPhoto(photoNumber: 1 | 2, source: 'camera' | 'gallery') {
     try {
       const image = await Camera.getPhoto({
-        quality: 80,
+        quality: 70, // Reduced quality for smaller file size
         allowEditing: false,
         resultType: CameraResultType.Uri,
-        source: source === 'camera' ? CameraSource.Camera : CameraSource.Photos
+        source: source === 'camera' ? CameraSource.Camera : CameraSource.Photos,
+        width: 1024, // Limit width to reduce file size
+        height: 1024 // Limit height to reduce file size
       });
 
       if (image.webPath) {
@@ -76,26 +80,130 @@ export class RequestTransportModalComponent implements OnInit {
         const response = await fetch(image.webPath);
         const blob = await response.blob();
         
-        // Determine the correct MIME type
-        const mimeType = blob.type || 'image/jpeg';
-        const extension = mimeType.split('/')[1] || 'jpg';
-        const fileName = `goods_photo_${photoNumber}_${Date.now()}.${extension}`;
-        
-        // Create File with proper MIME type
-        const file = new File([blob], fileName, { type: mimeType });
-
-        if (photoNumber === 1) {
-          this.photo1 = file;
-          this.photo1Preview = image.webPath;
+        // Check file size (limit to 5MB)
+        const maxSizeInBytes = 5 * 1024 * 1024; // 5MB
+        if (blob.size > maxSizeInBytes) {
+          // Compress the image if it's too large
+          const compressedFile = await this.compressImage(blob, maxSizeInBytes);
+          
+          if (compressedFile.size > maxSizeInBytes) {
+            this.errorMessage = this.themedAlert.cleanMessage('Image is too large. Please select a smaller image or take a new photo.');
+            return;
+          }
+          
+          // Use compressed file
+          const fileName = `goods_photo_${photoNumber}_${Date.now()}.jpg`;
+          const file = new File([compressedFile], fileName, { type: 'image/jpeg' });
+          
+          if (photoNumber === 1) {
+            this.photo1 = file;
+            this.photo1Preview = URL.createObjectURL(compressedFile);
+          } else {
+            this.photo2 = file;
+            this.photo2Preview = URL.createObjectURL(compressedFile);
+          }
         } else {
-          this.photo2 = file;
-          this.photo2Preview = image.webPath;
+          // File size is acceptable, use as is
+          const mimeType = blob.type || 'image/jpeg';
+          const extension = mimeType.split('/')[1] || 'jpg';
+          const fileName = `goods_photo_${photoNumber}_${Date.now()}.${extension}`;
+          
+          // Create File with proper MIME type
+          const file = new File([blob], fileName, { type: mimeType });
+
+          if (photoNumber === 1) {
+            this.photo1 = file;
+            this.photo1Preview = image.webPath;
+          } else {
+            this.photo2 = file;
+            this.photo2Preview = image.webPath;
+          }
         }
+        
+        // Clear any previous error messages
+        this.errorMessage = '';
       }
     } catch (error) {
       console.error('Error selecting photo:', error);
-      this.errorMessage = 'Failed to select photo. Please try again.';
+      this.errorMessage = this.themedAlert.cleanMessage('Failed to select photo. Please try again.');
     }
+  }
+
+  /**
+   * Compress image to reduce file size
+   */
+  private async compressImage(blob: Blob, maxSizeInBytes: number): Promise<Blob> {
+    return new Promise((resolve) => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d')!;
+      const img = new Image();
+
+      img.onload = () => {
+        // Calculate new dimensions to reduce file size
+        let { width, height } = img;
+        const maxDimension = 800; // Maximum width or height
+        
+        if (width > height) {
+          if (width > maxDimension) {
+            height = (height * maxDimension) / width;
+            width = maxDimension;
+          }
+        } else {
+          if (height > maxDimension) {
+            width = (width * maxDimension) / height;
+            height = maxDimension;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+
+        // Draw and compress with different quality levels
+        ctx.drawImage(img, 0, 0, width, height);
+        
+        // Try different compression levels
+        const tryCompress = (quality: number) => {
+          canvas.toBlob((compressedBlob) => {
+            if (compressedBlob) {
+              if (compressedBlob.size <= maxSizeInBytes || quality <= 0.1) {
+                resolve(compressedBlob);
+              } else {
+                // Try with lower quality
+                tryCompress(quality - 0.1);
+              }
+            } else {
+              resolve(blob); // Fallback to original
+            }
+          }, 'image/jpeg', quality);
+        };
+
+        tryCompress(0.7); // Start with 70% quality
+      };
+
+      img.onerror = () => {
+        resolve(blob); // Fallback to original
+      };
+
+      img.src = URL.createObjectURL(blob);
+    });
+  }
+
+  /**
+   * Validate file size and type
+   */
+  private validateFile(file: File): { valid: boolean; message?: string } {
+    // Check file type
+    if (!file.type.startsWith('image/')) {
+      return { valid: false, message: 'Please select an image file' };
+    }
+
+    // Check file size (5MB limit)
+    const maxSizeInBytes = 5 * 1024 * 1024; // 5MB
+    if (file.size > maxSizeInBytes) {
+      return { valid: false, message: 'Image size must be less than 5MB' };
+    }
+
+    return { valid: true };
   }
 
   async showPhotoOptions(photoNumber: 1 | 2) {
@@ -146,7 +254,20 @@ export class RequestTransportModalComponent implements OnInit {
     }
 
     if (!this.photo1 || !this.photo2) {
-      this.errorMessage = 'Please upload both photos of your goods';
+      this.errorMessage = this.themedAlert.cleanMessage('Please upload both photos of your goods');
+      return;
+    }
+
+    // Validate both photos
+    const photo1Validation = this.validateFile(this.photo1);
+    if (!photo1Validation.valid) {
+      this.errorMessage = this.themedAlert.cleanMessage(`Photo 1: ${photo1Validation.message}`);
+      return;
+    }
+
+    const photo2Validation = this.validateFile(this.photo2);
+    if (!photo2Validation.valid) {
+      this.errorMessage = this.themedAlert.cleanMessage(`Photo 2: ${photo2Validation.message}`);
       return;
     }
 
@@ -156,7 +277,7 @@ export class RequestTransportModalComponent implements OnInit {
     // Get user profile
     const userProfile = this.userService.getStoredProfile();
     if (!userProfile || !userProfile.id) {
-      this.errorMessage = 'User profile not found. Please login again.';
+      this.errorMessage = this.themedAlert.cleanMessage('User profile not found. Please login again.');
       this.isLoading = false;
       return;
     }
@@ -180,6 +301,13 @@ export class RequestTransportModalComponent implements OnInit {
       deliveryDate: deliveryDate
     };
 
+    console.log('Submitting request with photo sizes:', {
+      photo1Size: this.photo1.size,
+      photo2Size: this.photo2.size,
+      photo1Type: this.photo1.type,
+      photo2Type: this.photo2.type
+    });
+
     this.transportRequestService.createTransportRequest(requestData, this.photo1, this.photo2).subscribe({
       next: (response) => {
         this.isLoading = false;
@@ -187,7 +315,21 @@ export class RequestTransportModalComponent implements OnInit {
       },
       error: (error) => {
         this.isLoading = false;
-        this.errorMessage = error.error?.message || 'Failed to create transport request. Please try again.';
+        console.error('Transport request error:', error);
+        let errorMsg = 'Failed to create transport request. Please try again.';
+        
+        if (error.error?.message) {
+          errorMsg = error.error.message;
+        } else if (error.message) {
+          errorMsg = error.message;
+        }
+        
+        // Handle specific file size errors
+        if (errorMsg.toLowerCase().includes('file size') || errorMsg.toLowerCase().includes('too large')) {
+          errorMsg = 'Image files are too large. Please select smaller images or take new photos.';
+        }
+        
+        this.errorMessage = this.themedAlert.cleanMessage(errorMsg);
       }
     });
   }

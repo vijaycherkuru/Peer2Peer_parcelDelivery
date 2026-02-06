@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
-import { ThemeService, ThemeMode } from '../../core/services/theme.service';
 
 @Component({
   selector: 'app-theme-settings',
@@ -19,58 +18,40 @@ import { ThemeService, ThemeMode } from '../../core/services/theme.service';
 
     <ion-content [fullscreen]="true" class="ion-padding">
       <div class="theme-preview-container">
-        <h2>Choose Your Theme</h2>
+        <h2>App Theme</h2>
         <p class="theme-description">
-          Select how you want the app to appear. Auto mode follows your device settings.
+          Your app now uses a beautiful, consistent theme inspired by the landing page design with gradient colors and modern typography.
         </p>
 
-        <ion-card class="theme-options-card">
+        <ion-card class="theme-info-card">
           <ion-card-content>
-            <ion-radio-group 
-              [value]="currentTheme" 
-              (ionChange)="onThemeChange($event)">
+            <div class="theme-info">
+              <div class="gradient-preview"></div>
+              <h3>Landing Page Inspired Theme</h3>
+              <p>Consistent colors and typography throughout the app for a cohesive user experience.</p>
               
-              <ion-item lines="none" class="theme-option">
-                <ion-radio slot="start" value="light"></ion-radio>
-                <ion-label>
-                  <h3>
-                    <ion-icon name="sunny-outline" class="theme-icon"></ion-icon>
-                    Light Mode
-                  </h3>
-                  <p>Always use light theme</p>
-                </ion-label>
-              </ion-item>
-
-              <ion-item lines="none" class="theme-option">
-                <ion-radio slot="start" value="dark"></ion-radio>
-                <ion-label>
-                  <h3>
-                    <ion-icon name="moon-outline" class="theme-icon"></ion-icon>
-                    Dark Mode
-                  </h3>
-                  <p>Always use dark theme</p>
-                </ion-label>
-              </ion-item>
-
-              <ion-item lines="none" class="theme-option">
-                <ion-radio slot="start" value="auto"></ion-radio>
-                <ion-label>
-                  <h3>
-                    <ion-icon name="phone-portrait-outline" class="theme-icon"></ion-icon>
-                    Auto Mode
-                  </h3>
-                  <p>Follow device system settings</p>
-                </ion-label>
-              </ion-item>
-
-            </ion-radio-group>
+              <div class="color-info">
+                <div class="color-item">
+                  <div class="color-dot primary"></div>
+                  <span>Primary: #667eea</span>
+                </div>
+                <div class="color-item">
+                  <div class="color-dot secondary"></div>
+                  <span>Secondary: #764ba2</span>
+                </div>
+                <div class="color-item">
+                  <div class="color-dot tertiary"></div>
+                  <span>Accent: #e91e63</span>
+                </div>
+              </div>
+            </div>
           </ion-card-content>
         </ion-card>
 
         <ion-card class="preview-card">
           <ion-card-header>
-            <ion-card-title>Preview</ion-card-title>
-            <ion-card-subtitle>Current theme: {{ getThemeDisplayName() }}</ion-card-subtitle>
+            <ion-card-title>Component Preview</ion-card-title>
+            <ion-card-subtitle>See how components look with the new theme</ion-card-subtitle>
           </ion-card-header>
           <ion-card-content>
             <div class="preview-content">
@@ -81,7 +62,7 @@ import { ThemeService, ThemeMode } from '../../core/services/theme.service';
                 <ion-icon name="person-outline" slot="start"></ion-icon>
                 <ion-label>
                   <h3>Sample Item</h3>
-                  <p>This is how items look in the current theme</p>
+                  <p>Clean, modern styling with consistent colors</p>
                 </ion-label>
               </ion-item>
 
@@ -108,30 +89,72 @@ import { ThemeService, ThemeMode } from '../../core/services/theme.service';
       color: var(--app-text-secondary);
       margin-bottom: 24px;
       text-align: center;
+      font-family: var(--app-font-family);
     }
 
-    .theme-options-card {
+    .theme-info-card {
       margin-bottom: 24px;
     }
-
-    .theme-option {
-      margin-bottom: 16px;
-      --background: transparent;
-      --padding-start: 0;
+    
+    .theme-info {
+      text-align: center;
     }
-
-    .theme-option:last-child {
-      margin-bottom: 0;
+    
+    .gradient-preview {
+      width: 80px;
+      height: 80px;
+      background: var(--app-gradient);
+      border-radius: 16px;
+      margin: 0 auto 16px;
+      box-shadow: 0 8px 32px var(--app-shadow);
     }
-
-    .theme-icon {
-      margin-right: 8px;
-      font-size: 18px;
-      vertical-align: middle;
+    
+    .theme-info h3 {
+      color: var(--app-text-primary);
+      margin: 16px 0 8px;
+      font-family: var(--app-font-family);
     }
-
-    .preview-card {
-      --background: var(--app-surface);
+    
+    .theme-info p {
+      color: var(--app-text-secondary);
+      margin-bottom: 20px;
+      font-family: var(--app-font-family);
+    }
+    
+    .color-info {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .color-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .color-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+    }
+    
+    .color-dot.primary { 
+      background: var(--ion-color-primary); 
+    }
+    
+    .color-dot.secondary { 
+      background: var(--ion-color-secondary); 
+    }
+    
+    .color-dot.tertiary { 
+      background: var(--ion-color-tertiary); 
+    }
+    
+    .color-item span {
+      color: var(--app-text-primary);
+      font-family: var(--app-font-family);
+      font-size: 14px;
     }
 
     .preview-content {
@@ -139,89 +162,57 @@ import { ThemeService, ThemeMode } from '../../core/services/theme.service';
       flex-direction: column;
       gap: 16px;
     }
-
+    
     .color-palette {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
       gap: 8px;
       margin-top: 16px;
     }
-
+    
     .color-sample {
       padding: 12px 8px;
-      text-align: center;
       border-radius: 8px;
+      text-align: center;
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
+      color: white;
+      font-family: var(--app-font-family);
     }
-
-    .color-sample.primary {
-      background: var(--ion-color-primary);
-      color: var(--ion-color-primary-contrast);
+    
+    .color-sample.primary { 
+      background: var(--ion-color-primary); 
     }
-
-    .color-sample.secondary {
-      background: var(--ion-color-secondary);
-      color: var(--ion-color-secondary-contrast);
+    
+    .color-sample.secondary { 
+      background: var(--ion-color-secondary); 
     }
-
-    .color-sample.success {
-      background: var(--ion-color-success);
-      color: var(--ion-color-success-contrast);
+    
+    .color-sample.success { 
+      background: var(--ion-color-success); 
     }
-
-    .color-sample.warning {
-      background: var(--ion-color-warning);
-      color: var(--ion-color-warning-contrast);
+    
+    .color-sample.warning { 
+      background: var(--ion-color-warning); 
     }
-
-    .color-sample.danger {
-      background: var(--ion-color-danger);
-      color: var(--ion-color-danger-contrast);
+    
+    .color-sample.danger { 
+      background: var(--ion-color-danger); 
     }
 
     h2 {
-      text-align: center;
-      margin-bottom: 8px;
       color: var(--app-text-primary);
-    }
-
-    ion-radio {
-      --color-checked: var(--ion-color-primary);
+      text-align: center;
+      margin-bottom: 16px;
+      font-family: var(--app-font-family);
     }
   `]
 })
 export class ThemeSettingsPage implements OnInit {
-  currentTheme: ThemeMode = 'auto';
-  isDarkMode = false;
 
-  constructor(private themeService: ThemeService) {}
+  constructor() { }
 
   ngOnInit() {
-    this.themeService.theme$.subscribe(theme => {
-      this.currentTheme = theme;
-    });
-
-    this.themeService.isDarkMode$.subscribe(isDark => {
-      this.isDarkMode = isDark;
-    });
-  }
-
-  onThemeChange(event: any): void {
-    const selectedTheme = event.detail.value as ThemeMode;
-    this.themeService.setTheme(selectedTheme);
-  }
-
-  getThemeDisplayName(): string {
-    switch (this.currentTheme) {
-      case 'light':
-        return 'Light Mode';
-      case 'dark':
-        return 'Dark Mode';
-      case 'auto':
-        return `Auto Mode (${this.isDarkMode ? 'Dark' : 'Light'})`;
-      default:
-        return 'Unknown';
-    }
+    // Theme is now consistent, no initialization needed
   }
 }

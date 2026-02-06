@@ -5,6 +5,7 @@ import { IonicModule, ModalController } from '@ionic/angular';
 import { RideService } from '../../core/services/ride.service';
 import { CityService, City } from '../../core/services/city.service';
 import { UserService } from '../../core/services/user.service';
+import { ThemedAlertService } from '../../core/services/themed-alert.service';
 
 @Component({
   selector: 'app-add-ride-modal',
@@ -31,7 +32,8 @@ export class AddRideModalComponent implements OnInit {
     private modalCtrl: ModalController,
     private rideService: RideService,
     private cityService: CityService,
-    private userService: UserService
+    private userService: UserService,
+    private themedAlert: ThemedAlertService
   ) {}
 
   ngOnInit() {
@@ -107,7 +109,7 @@ export class AddRideModalComponent implements OnInit {
       // Get user profile to get rideUserId
       const userProfile = this.userService.getStoredProfile();
       if (!userProfile || !userProfile.id) {
-        this.errorMessage = 'User profile not found. Please login again.';
+        this.errorMessage = this.themedAlert.cleanMessage('User profile not found. Please login again.');
         this.isLoading = false;
         return;
       }
@@ -129,7 +131,8 @@ export class AddRideModalComponent implements OnInit {
         },
         error: (error) => {
           this.isLoading = false;
-          this.errorMessage = error.error?.message || `Failed to ${this.isEditMode ? 'update' : 'create'} ride. Please try again.`;
+          const rawMessage = error.error?.message || `Failed to ${this.isEditMode ? 'update' : 'create'} ride. Please try again.`;
+          this.errorMessage = this.themedAlert.cleanMessage(rawMessage);
         }
       });
     } else {

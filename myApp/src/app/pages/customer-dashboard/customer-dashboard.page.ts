@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, AlertController, LoadingController, PopoverController, ModalController } from '@ionic/angular';
 import { Router } from '@angular/router';
@@ -11,30 +11,37 @@ import { ProfileMenuComponent } from '../../shared/components/profile-menu/profi
 import { UserService } from '../../core/services/user.service';
 import { RequestTransportModalComponent } from '../request-transport-modal/request-transport-modal.component';
 import { TransportRequestService, MyRequest } from '../../core/services/transport-request.service';
-import { ThemeToggleComponent } from '../../shared/components/theme-toggle/theme-toggle.component';
 import { ThemedAlertService } from '../../core/services/themed-alert.service';
+import { ImageService } from '../../core/services/image.service';
 
 @Component({
   selector: 'app-customer-dashboard',
   templateUrl: './customer-dashboard.page.html',
   styleUrls: ['./customer-dashboard.page.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, FormsModule, ThemeToggleComponent]
+  imports: [CommonModule, IonicModule, FormsModule]
 })
-export class CustomerDashboardPage implements OnInit {
+export class CustomerDashboardPage implements OnInit, OnDestroy {
   userName = 'Customer';
   activeTab = 'search';
 
+  // Search step management
+  searchStep = 1; // 1 = basic info, 2 = advanced filters
+  
   // Step 1: Basic search filters
   searchFrom = '';
   searchTo = '';
   searchDate = '';
 
   // Step 2: Advanced search filters
-  showAdvancedSearch = false;
   luggageSpace = '';
   goodsWeightInKg: number | null = null;
   goodsQuantity: number | null = null;
+
+  // New properties for the updated UI
+  packageValue: number | null = null;
+  packageDescription = '';
+  estimatedFee = 45.00;
 
   // City suggestions
   fromCitySuggestions: City[] = [];
@@ -53,7 +60,7 @@ export class CustomerDashboardPage implements OnInit {
   constructor(
     private authService: AuthService,
     private cityService: CityService,
-    private router: Router,
+    public router: Router,
     private rideService: RideService,
     private alertCtrl: AlertController,
     private loadingCtrl: LoadingController,
@@ -62,7 +69,8 @@ export class CustomerDashboardPage implements OnInit {
     private userService: UserService,
     private modalCtrl: ModalController,
     private transportRequestService: TransportRequestService,
-    private themedAlert: ThemedAlertService
+    private themedAlert: ThemedAlertService,
+    private imageService: ImageService
   ) {}
 
   ngOnInit() {
@@ -70,6 +78,8 @@ export class CustomerDashboardPage implements OnInit {
     // Set default date to today
     const today = new Date().toISOString().split('T')[0];
     this.searchDate = today;
+    // Reset to step 1 when component initializes
+    this.searchStep = 1;
   }
 
   ionViewWillEnter() {
@@ -83,12 +93,50 @@ export class CustomerDashboardPage implements OnInit {
     this.userName = firstName;
   }
 
-  toggleAdvancedSearch() {
-    this.showAdvancedSearch = !this.showAdvancedSearch;
+  selectPackageSize(size: string) {
+    this.luggageSpace = size;
+    // Don't auto-set weight anymore - let user enter manually
+  }
+
+  isFormValid(): boolean {
+    return !!(this.searchFrom && 
+              this.searchTo && 
+              this.searchDate && 
+              this.luggageSpace &&
+              this.goodsWeightInKg &&
+              this.goodsQuantity);
+  }
+
+  proceedToAdvancedSearch() {
+    // This method now directly searches for rides
+    this.searchRides();
+  }
+
+  goBackToBasicSearch() {
+    this.searchStep = 1;
+  }
+
+  resetSearch() {
+    this.searchStep = 1;
+    this.searchFrom = '';
+    this.searchTo = '';
+    const today = new Date().toISOString().split('T')[0];
+    this.searchDate = today;
+    this.luggageSpace = '';
+    this.goodsWeightInKg = null;
+    this.goodsQuantity = null;
+    this.availableRides = [];
+    this.showFromSuggestions = false;
+    this.showToSuggestions = false;
   }
 
   changeTab(tab: any) {
     this.activeTab = tab;
+    
+    // Reset search step when switching to search tab
+    if (tab === 'search') {
+      this.searchStep = 1;
+    }
     
     // Load requests when switching to requests tab
     if (tab === 'requests' && this.myRequests.length === 0) {
@@ -147,14 +195,14 @@ export class CustomerDashboardPage implements OnInit {
   }
 
   async searchRides() {
-    // Validate required fields
-    if (!this.searchFrom || !this.searchTo) {
-      await this.showAlert('Required Fields', 'Please select both From and To locations');
+    // Validate all required fields (both steps)
+    if (!this.searchFrom || !this.searchTo || !this.searchDate) {
+      await this.showAlert('Required Fields', 'Please fill in From, To, and Date fields.');
       return;
     }
 
-    if (!this.searchDate) {
-      await this.showAlert('Required Fields', 'Please select a date');
+    if (!this.luggageSpace || !this.goodsWeightInKg || !this.goodsQuantity) {
+      await this.showAlert('Required Fields', 'Please fill in Luggage Space, Goods Weight, and Goods Quantity to search rides.');
       return;
     }
 
@@ -164,25 +212,15 @@ export class CustomerDashboardPage implements OnInit {
     });
     await loading.present();
 
-    // Build search params
+    // Build search params with all required fields
     const searchParams: any = {
       from: this.searchFrom,
       to: this.searchTo,
-      date: this.searchDate
+      date: this.searchDate,
+      luggageSpace: this.luggageSpace,
+      goodsWeightInKg: this.goodsWeightInKg,
+      goodsQuantity: this.goodsQuantity
     };
-
-    // Add advanced search params if provided
-    if (this.showAdvancedSearch) {
-      if (this.luggageSpace) {
-        searchParams.luggageSpace = this.luggageSpace;
-      }
-      if (this.goodsWeightInKg) {
-        searchParams.goodsWeightInKg = this.goodsWeightInKg;
-      }
-      if (this.goodsQuantity) {
-        searchParams.goodsQuantity = this.goodsQuantity;
-      }
-    }
 
     this.rideService.searchRidesWithFare(searchParams).subscribe({
       next: (rides) => {
@@ -207,10 +245,9 @@ export class CustomerDashboardPage implements OnInit {
     await this.themedAlert.showError(header, message);
   }
 
-  viewRideDetails(ride: any) {
-    // TODO: Navigate to ride details page
-    console.log('View ride:', ride);
-  }
+
+
+
 
   async requestTransport(ride: any) {
     const modal = await this.modalCtrl.create({
@@ -251,8 +288,7 @@ export class CustomerDashboardPage implements OnInit {
   async switchRole() {
     const confirmed = await this.themedAlert.showRoleSwitch(
       'haulmate',
-      '/haulmate-dashboard',
-      'Do you want to switch to HaulMate mode to publish rides and earn money?'
+      'Do you want to switch to Traveller mode to publish rides and earn money?'
     );
 
     if (confirmed) {
@@ -296,61 +332,18 @@ export class CustomerDashboardPage implements OnInit {
     }
   }
 
-  getImageUrl(relativePath: string): string {
-    if (!relativePath) return '';
-    // If it's already a full URL, return as is
-    if (relativePath.startsWith('http')) return relativePath;
-    // Otherwise, prepend the server URL
-    return 'http://44.198.84.209:8087' + relativePath;
-  }
-
-  onImageError(event: any) {
-    console.error('Failed to load image:', event.target.src);
-    // Set a placeholder image or hide the image
-    event.target.style.display = 'none';
-    // You could also set a placeholder image instead:
-    // event.target.src = 'assets/images/placeholder.png';
+  ngOnDestroy() {
+    // Clean up image cache when component is destroyed
+    this.imageService.clearCache();
   }
 
   handleRefresh(event: any) {
     // Reload data based on active tab
     if (this.activeTab === 'search') {
-      // If there's a previous search, re-run it
-      if (this.availableRides.length > 0 && this.searchFrom && this.searchTo && this.searchDate) {
-        // Build search params
-        const searchParams: any = {
-          from: this.searchFrom,
-          to: this.searchTo,
-          date: this.searchDate
-        };
-
-        // Add advanced search params if provided
-        if (this.showAdvancedSearch) {
-          if (this.luggageSpace) {
-            searchParams.luggageSpace = this.luggageSpace;
-          }
-          if (this.goodsWeightInKg) {
-            searchParams.goodsWeightInKg = this.goodsWeightInKg;
-          }
-          if (this.goodsQuantity) {
-            searchParams.goodsQuantity = this.goodsQuantity;
-          }
-        }
-
-        this.rideService.searchRidesWithFare(searchParams).subscribe({
-          next: (rides) => {
-            this.availableRides = rides;
-            event.target.complete();
-          },
-          error: (error) => {
-            console.error('Failed to refresh rides:', error);
-            event.target.complete();
-          }
-        });
-      } else {
-        // Just complete the refresh if no search was performed
-        event.target.complete();
-      }
+      // Reset search to step 1 and clear results
+      this.searchStep = 1;
+      this.availableRides = [];
+      event.target.complete();
     } else if (this.activeTab === 'requests') {
       // Reload requests
       this.transportRequestService.getMyRequests().subscribe({

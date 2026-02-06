@@ -2,10 +2,14 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule, ModalController } from '@ionic/angular';
 import { AuthService } from '../../core/services/auth.service';
 import { CityService } from '../../core/services/city.service';
 import { UserService } from '../../core/services/user.service';
+import { MpinService } from '../../core/services/mpin.service';
+import { ThemedAlertService } from '../../core/services/themed-alert.service';
+import { MpinLoginComponent } from '../../shared/components/mpin-login/mpin-login.component';
+import { MpinSetupComponent } from '../../shared/components/mpin-setup/mpin-setup.component';
 import { forkJoin } from 'rxjs';
 
 @Component({
@@ -13,24 +17,34 @@ import { forkJoin } from 'rxjs';
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, IonicModule, RouterModule]
+  imports: [CommonModule, ReactiveFormsModule, IonicModule, RouterModule, MpinLoginComponent]
 })
 export class LoginPage implements OnInit {
   loginForm!: FormGroup;
   isLoading = false;
   showPassword = false;
   errorMessage = '';
+  showMpinLogin = false;
 
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
     private cityService: CityService,
     private userService: UserService,
-    private router: Router
+    public mpinService: MpinService,
+    private router: Router,
+    private themedAlert: ThemedAlertService,
+    private modalCtrl: ModalController
   ) {}
 
   ngOnInit() {
     this.initForm();
+    this.checkMpinAvailability();
+  }
+
+  checkMpinAvailability() {
+    // Show MPIN login if available on this device
+    this.showMpinLogin = this.mpinService.canUseMpin();
   }
 
   initForm() {
@@ -88,20 +102,23 @@ export class LoginPage implements OnInit {
                 console.log(`${results.cities.length} cities loaded successfully`);
                 console.log('User profile loaded:', results.profile.profile.firstName);
                 this.isLoading = false;
-                this.router.navigate(['/choose-role']);
+                
+                // Check if user wants to setup MPIN after successful login
+                this.checkMpinSetupPrompt();
               },
               error: (error) => {
                 console.error('Failed to load data, but continuing...', error);
                 // Continue even if cities or profile fail to load
                 this.isLoading = false;
-                this.router.navigate(['/choose-role']);
+                this.checkMpinSetupPrompt();
               }
             });
           }
         },
         error: (error) => {
           this.isLoading = false;
-          this.errorMessage = error.error?.message || 'Login failed. Please try again.';
+          const rawMessage = error.error?.message || 'Login failed. Please try again.';
+          this.errorMessage = this.themedAlert.cleanMessage(rawMessage);
         }
       });
     } else {
@@ -137,5 +154,48 @@ export class LoginPage implements OnInit {
     console.log('Facebook login clicked');
     // You can implement Facebook OAuth here
     // Example: this.authService.loginWithFacebook()
+  }
+
+  switchToPasswordLogin() {
+    this.showMpinLogin = false;
+  }
+
+  switchToMpinLogin() {
+    this.showMpinLogin = true;
+  }
+
+  async checkMpinSetupPrompt() {
+    // Navigate to dashboard first
+    this.router.navigate(['/dashboard']);
+
+    // If MPIN is not setup on this device, ask user if they want to set it up
+    if (!this.mpinService.canUseMpin()) {
+      setTimeout(async () => {
+        const shouldSetup = await this.themedAlert.showConfirm(
+          'Setup Quick Login',
+          'Would you like to setup MPIN for quick login on this device?',
+          'Setup MPIN',
+          'Maybe Later'
+        );
+
+        if (shouldSetup) {
+          this.openMpinSetup();
+        }
+      }, 1000);
+    }
+  }
+
+  async openMpinSetup() {
+    const modal = await this.modalCtrl.create({
+      component: MpinSetupComponent,
+      backdropDismiss: false
+    });
+
+    await modal.present();
+
+    const { data } = await modal.onWillDismiss();
+    if (data?.success) {
+      this.showMpinLogin = true;
+    }
   }
 }

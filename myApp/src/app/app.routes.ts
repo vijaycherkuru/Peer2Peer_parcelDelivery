@@ -4,8 +4,12 @@ import { authGuard } from './core/guards/auth.guard';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'login',
+    redirectTo: 'landing',
     pathMatch: 'full'
+  },
+  {
+    path: 'landing',
+    loadComponent: () => import('./pages/landing/landing.page').then(m => m.LandingPage)
   },
   {
     path: 'login',
@@ -20,9 +24,14 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/forgot-password/forgot-password.page').then(m => m.ForgotPasswordPage)
   },
   {
+    path: 'dashboard',
+    loadComponent: () => import('./pages/user-dashboard/user-dashboard.page').then(m => m.UserDashboardPage),
+   // canActivate: [authGuard]
+  },
+  {
     path: 'choose-role',
     loadComponent: () => import('./pages/choose-role/choose-role.page').then(m => m.ChooseRolePage),
-    canActivate: [authGuard]
+   // canActivate: [authGuard]
   },
   {
     path: 'customer-dashboard',
@@ -46,6 +55,10 @@ export const routes: Routes = [
   {
     path: 'theme-settings',
     loadComponent: () => import('./pages/theme-settings/theme-settings.page').then(m => m.ThemeSettingsPage)
+  },
+  {
+    path: 'mpin-settings',
+    loadComponent: () => import('./pages/mpin-settings/mpin-settings.page').then(m => m.MpinSettingsPage)
   },
   {
     path: '**',

@@ -103,6 +103,17 @@ form {
           object-fit: cover;
         }
 
+        .photo-info {
+          position: absolute;
+          bottom: 4px;
+          left: 4px;
+          background: rgba(0, 0, 0, 0.7);
+          color: white;
+          padding: 4px 8px;
+          border-radius: 4px;
+          font-size: 11px;
+        }
+
         .remove-btn {
           position: absolute;
           top: 4px;
@@ -122,6 +133,32 @@ form {
       ion-button {
         --border-radius: 12px;
         height: 120px;
+      }
+    }
+  }
+
+  .photo-guidelines {
+    margin-top: 16px;
+    padding: 12px;
+    background: rgba(var(--ion-color-warning-rgb), 0.1);
+    border-radius: 8px;
+    border-left: 4px solid var(--ion-color-warning);
+
+    h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ion-color-warning-shade);
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12px;
+      color: var(--ion-color-medium);
+
+      li {
+        margin-bottom: 4px;
       }
     }
   }
